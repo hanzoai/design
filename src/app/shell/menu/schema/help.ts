@@ -13,7 +13,7 @@ export const HELP_MENU: AppMenuGroupSchema = {
   items: [
     {
       id: 'help-docs',
-      label: 'OpenPencil Documentation',
+      label: 'Hanzo Design Documentation',
       handler: 'shell',
       palette: { keywords: ['docs', 'guide', 'manual', 'help'] }
     },
@@ -58,14 +58,14 @@ export const HELP_MENU: AppMenuGroupSchema = {
     },
     {
       id: 'help-github',
-      label: 'OpenPencil on GitHub',
+      label: 'Hanzo Design on GitHub',
       handler: 'shell',
       palette: { keywords: ['github', 'source', 'code', 'repository'] }
     },
     {
       id: 'support-openpencil',
       feature: 'donation',
-      label: 'Support OpenPencil…',
+      label: 'Support Hanzo Design…',
       handler: 'shell',
       palette: { keywords: ['donate', 'donation', 'sponsor', 'fund', 'tip'] }
     }

@@ -93,12 +93,12 @@
   "showVersionHistory": "Показать историю версий",
   "saveToVersionHistory": "Сохранить в историю версий…",
   "reportProblem": "Сообщить о проблеме…",
-  "supportOpenPencil": "Поддержать OpenPencil…",
-  "documentation": "Документация OpenPencil",
+  "supportOpenPencil": "Поддержать Hanzo Design…",
+  "documentation": "Документация Hanzo Design",
   "keyboardShortcuts": "Сочетания клавиш",
   "whatsNew": "Что нового",
   "community": "Сообщество в Discord",
-  "github": "OpenPencil на GitHub",
+  "github": "Hanzo Design на GitHub",
   "newBoard": "Новая доска",
   "toggleAIChat": "Переключить чат AI"
 }

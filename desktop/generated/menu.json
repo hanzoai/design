@@ -723,7 +723,7 @@
     "items": [
       {
         "id": "help-docs",
-        "label": "OpenPencil Documentation"
+        "label": "Hanzo Design Documentation"
       },
       {
         "id": "help-shortcuts",
@@ -762,11 +762,11 @@
       },
       {
         "id": "help-github",
-        "label": "OpenPencil on GitHub"
+        "label": "Hanzo Design on GitHub"
       },
       {
         "id": "support-openpencil",
-        "label": "Support OpenPencil…",
+        "label": "Support Hanzo Design…",
         "feature": "donation"
       }
     ]

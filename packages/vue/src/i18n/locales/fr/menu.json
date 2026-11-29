@@ -93,12 +93,12 @@
   "showVersionHistory": "Afficher l’historique des versions",
   "saveToVersionHistory": "Enregistrer dans l’historique des versions…",
   "reportProblem": "Signaler un problème…",
-  "supportOpenPencil": "Soutenir OpenPencil…",
-  "documentation": "Documentation d’OpenPencil",
+  "supportOpenPencil": "Soutenir Hanzo Design…",
+  "documentation": "Documentation d’Hanzo Design",
   "keyboardShortcuts": "Raccourcis clavier",
   "whatsNew": "Nouveautés",
   "community": "Communauté sur Discord",
-  "github": "OpenPencil sur GitHub",
+  "github": "Hanzo Design sur GitHub",
   "newBoard": "Nouveau tableau blanc",
   "toggleAIChat": "Basculer le chat IA"
 }

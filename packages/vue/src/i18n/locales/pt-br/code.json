@@ -21,5 +21,8 @@
   "noSelection": "Selecione uma camada para ver o código dela",
   "noSelectionDesignJSX": "Ou escreva Design JSX para adicionar novas camadas à página.",
   "noSelectionComponents": "Os componentes {framework} são gerados para as camadas selecionadas.",
-  "writeJSX": "Escrever JSX"
+  "writeJSX": "Escrever JSX",
+  "sourceA2UI": "A2UI 1.0",
+  "sendToHanzo": "Enviar para Hanzo",
+  "sentToHanzo": "Superfície A2UI 1.0 enviada para Hanzo"
 }

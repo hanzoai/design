@@ -6,4 +6,7 @@ import { createFeedbackClient } from '@open-pencil/feedback/client'
  * global `fetch` while providers load and refuses hosts other than font CDNs, which would drop a
  * ping sent at startup (`browser-fetch.ts` takes it the same way).
  */
-export const feedback = createFeedbackClient({ fetch: globalThis.fetch.bind(globalThis) })
+export const feedback = createFeedbackClient({
+  fetch: globalThis.fetch.bind(globalThis),
+  origin: import.meta.env.VITE_HANZO_FEEDBACK_ORIGIN?.trim() || undefined
+})

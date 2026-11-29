@@ -25,7 +25,7 @@ import {
   resetDOMCodePreview,
   type DOMCodeSession
 } from '@/app/code/dom-preview'
-import { generatedCodeAsync, generatedDesignJSX } from '@/app/code/generated'
+import { generatedA2UI, generatedCodeAsync, generatedDesignJSX } from '@/app/code/generated'
 import { useCodeLayers } from '@/app/code/layers/use'
 import {
   createDesignJSXEditSession,
@@ -38,6 +38,8 @@ import {
 import { codeStyling } from '@/app/code/styling'
 import { starterSourceFor, type CodeSource } from '@/app/code/templates'
 import { useEditorStore } from '@/app/editor/active-store'
+import { hanzoEmbedActive, postA2UIExportToHost } from '@/app/hanzo/bridge'
+import { toast } from '@/app/shell/ui'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppCopyButton from '@/components/ui/button/AppCopyButton.vue'
 import AppPlaceholder from '@/components/ui/feedback/AppPlaceholder.vue'
@@ -132,20 +134,24 @@ const sourceOptions = computed(() => [
   { value: 'design-jsx' as const, label: code.value.sourceDesignJSX },
   { value: 'html-css' as const, label: code.value.sourceHTML },
   { value: 'vue' as const, label: code.value.sourceVue },
-  { value: 'react' as const, label: code.value.sourceReact }
+  { value: 'react' as const, label: code.value.sourceReact },
+  { value: 'a2ui' as const, label: code.value.sourceA2UI }
 ])
 const stylingOptions = computed(() => [
   { value: 'css', label: code.value.stylingCSS },
   { value: 'tailwind', label: code.value.stylingTailwind }
 ])
-/** Components are generated; Design JSX and HTML are edited into layers. */
-const readOnly = computed(() => source.value === 'vue' || source.value === 'react')
+/** Components and A2UI surfaces are generated; Design JSX and HTML are edited into layers. */
+const readOnly = computed(
+  () => source.value === 'vue' || source.value === 'react' || source.value === 'a2ui'
+)
 /** A read-only document's code is read, never previewed or applied back. */
 const codeReadOnly = computed(() => readOnly.value || !resolveEditorProfile(store.state).edits)
 const editorLabel = computed(() => {
   if (source.value === 'html-css') return code.value.editorHTMLCSSLabel
   if (source.value === 'vue') return code.value.sourceVue
   if (source.value === 'react') return code.value.sourceReact
+  if (source.value === 'a2ui') return code.value.sourceA2UI
   return code.value.editorDesignLabel
 })
 /** What the empty state says each generated source shows for a selection. */
@@ -325,6 +331,17 @@ function showCanvas(next: CodeSource) {
     draft.value = generated.code
     return
   }
+  if (next === 'a2ui') {
+    if (selected.length === 0) {
+      codeLayers.showGenerated(null)
+      draft.value = ''
+      return
+    }
+    const generated = generatedA2UI(store.graph, selected)
+    codeLayers.showGenerated(generated)
+    draft.value = generated.code
+    return
+  }
   const current = ++generation
   if (selected.length === 0) {
     codeLayers.showGenerated(null)
@@ -385,6 +402,21 @@ onBeforeUnmount(() => {
   void commitCurrentSession()
 })
 
+function sendA2UIToHanzo(): void {
+  if (!draft.value.trim()) return
+  const firstId = [...store.state.selectedIds][0]
+  const title = firstId ? store.graph.getNode(firstId)?.name : undefined
+  const sent = postA2UIExportToHost({ payload: draft.value, title })
+  if (sent) {
+    toast.info(code.value.sentToHanzo)
+  } else if ('clipboard' in navigator) {
+    void navigator.clipboard.writeText(draft.value).then(() => {
+      toast.info(common.value.copied)
+      return undefined
+    })
+  }
+}
+
 watch(
   () => editorActive.value,
   (value) => {
@@ -405,7 +437,7 @@ watch(
         @update:model-value="changeSource"
       />
       <SegmentedControl
-        v-if="source !== 'design-jsx'"
+        v-if="source !== 'design-jsx' && source !== 'a2ui'"
         :model-value="codeStyling"
         :options="stylingOptions"
         :label="code.styling"
@@ -493,6 +525,17 @@ watch(
         >
           <icon-lucide-rotate-ccw class="size-3" />
           {{ code.reset }}
+        </AppButton>
+        <AppButton
+          v-if="source === 'a2ui' && hanzoEmbedActive"
+          color="primary"
+          variant="solid"
+          size="xs"
+          data-test-id="code-panel-send-hanzo"
+          @click="sendA2UIToHanzo"
+        >
+          <icon-lucide-sparkles class="size-3" />
+          {{ code.sendToHanzo }}
         </AppButton>
         <AppCopyButton
           :value="draft"

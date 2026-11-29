@@ -73,7 +73,7 @@ export const USAGE_STATS_CONSENTS = ['unset', 'granted', 'denied'] as const
 export type UsageStatsConsent = (typeof USAGE_STATS_CONSENTS)[number]
 
 export interface SharingPreferences {
-  /** The daily anonymous ping, on unless turned off. */
+  /** The daily anonymous ping, off by default in Hanzo Design. */
   dailyPing: boolean
   /** Opt-in usage stats; nothing is sent until this is `granted`. */
   usageStats: UsageStatsConsent
@@ -237,7 +237,7 @@ export const DEFAULT_APP_PREFERENCES: Readonly<AppPreferences> = {
   toolbar: structuredClone(DEFAULT_TOOLBAR_LAYOUT),
   toolbarDock: { ...DEFAULT_TOOLBAR_DOCK },
   onboarding: { aiSetup: 'pending' },
-  sharing: { dailyPing: true, usageStats: 'unset' },
+  sharing: { dailyPing: false, usageStats: 'unset' },
   donation: { promptAfter: null },
   campaigns: { installedAt: null, lastPromptAt: null, records: {} },
   notifications: {

@@ -13,6 +13,7 @@ import { useAutosaveFeedback } from '@/app/document/autosave/feedback'
 import { useDocumentCloseProtection } from '@/app/document/close/use'
 import { endRecoverySession, startRecoverySession } from '@/app/document/recovery/session'
 import { provideEditorStore, useFollowingEditorStore } from '@/app/editor/active-store'
+import { startHanzoHostBridge } from '@/app/hanzo/bridge'
 import { offerCrashReports } from '@/app/reports/crash'
 import { commitFocusedField } from '@/app/shell/menu/save-actions'
 import { useAppTheme } from '@/app/shell/theme'
@@ -77,6 +78,8 @@ onMounted(() => {
   )
   // Signing in to a Cloud plan with AI sets the models up, so nobody has to choose one.
   onUnmounted(watchCloudAISetup())
+  // Connect the hanzo:design:* postMessage bridge when embedded inside hanzo.app.
+  onUnmounted(startHanzoHostBridge())
 })
 </script>
 

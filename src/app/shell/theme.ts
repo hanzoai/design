@@ -58,6 +58,8 @@ function applyTheme(value: 'dark' | 'light', setting: AppTheme): void {
   if (!IS_BROWSER || !('document' in globalThis)) return
   document.documentElement.dataset.theme = value
   document.documentElement.dataset.themeSetting = setting
+  document.documentElement.classList.toggle('dark', value === 'dark')
+  document.documentElement.classList.toggle('light', value === 'light')
   document.documentElement.style.colorScheme = value
   applyAccent(accentPalette.value)
   updateCanvasTheme()

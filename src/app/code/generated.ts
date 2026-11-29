@@ -6,7 +6,8 @@ import {
   type ComponentStyling,
   type LayerComponent
 } from '@open-pencil/dom-css/export'
-import type { SceneGraph } from '@open-pencil/scene-graph'
+import { sceneToA2UI } from '@open-pencil/emit'
+import type { SceneGraph, SceneNode } from '@open-pencil/scene-graph'
 
 import { starterSourceFor, type CodeSource } from '@/app/code/templates'
 
@@ -17,12 +18,23 @@ export interface GeneratedCode {
 }
 
 /** Sources generated as the panel opens them, which take a moment: components and HTML. */
-export type AsyncCodeSource = Exclude<CodeSource, 'design-jsx'>
+export type AsyncCodeSource = Exclude<CodeSource, 'design-jsx' | 'a2ui'>
 
 /** Design JSX for the selection, or the starter for writing new layers. */
 export function generatedDesignJSX(graph: SceneGraph, nodeIds: string[]): GeneratedCode {
   if (nodeIds.length === 0) return { code: starterSourceFor('design-jsx'), layerIds: [] }
   return selectionToJSXWithLayers(nodeIds, graph)
+}
+
+/** Deterministic Google A2UI 1.0 (HIP-1415) JSONL for the selected layers. */
+export function generatedA2UI(graph: SceneGraph, nodeIds: string[]): GeneratedCode {
+  const nodes: SceneNode[] = []
+  for (const id of nodeIds) {
+    const node = graph.getNode(id)
+    if (node) nodes.push(node)
+  }
+  const result = sceneToA2UI(nodes, { getNode: (id) => graph.getNode(id) })
+  return { code: result.jsonl, layerIds: result.layerIds }
 }
 
 /** Each file of each component under a comment naming it, as a project would hold them. */

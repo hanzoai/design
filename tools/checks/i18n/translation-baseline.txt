@@ -779,3 +779,13 @@ ru:slides.sizeWide
 ru:slides.sizeStandard
 zh-cn:slides.sizeWide
 zh-cn:slides.sizeStandard
+ar:code.sourceA2UI
+de:code.sourceA2UI
+es:code.sourceA2UI
+fr:code.sourceA2UI
+it:code.sourceA2UI
+ja:code.sourceA2UI
+pl:code.sourceA2UI
+pt-br:code.sourceA2UI
+ru:code.sourceA2UI
+zh-cn:code.sourceA2UI

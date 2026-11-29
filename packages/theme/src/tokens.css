@@ -71,26 +71,27 @@
   --text-5xs: 0.5rem;
 
   /* The theme's colors are its own: Tailwind's default palette is left out. */
+  /* Aligned with Hanzo Design monochrome dark-default tokens (HIP-0504). */
   --color-*: initial;
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-panel: #2a2a2a;
-  --color-panel-secondary: #242424;
-  --color-panel-field: #383838;
-  --color-panel-field-hover: #404040;
+  --color-panel: #18181b;
+  --color-panel-secondary: #121215;
+  --color-panel-field: #27272a;
+  --color-panel-field-hover: #323236;
   --color-panel-focus: #3b82f6;
   --color-panel-selected: #2f6fdd;
-  --color-panel-selected-muted: #353b46;
-  --color-canvas: #1e1e1e;
-  --color-border: #3a3a3a;
-  --color-hover: #353535;
+  --color-panel-selected-muted: #27272a;
+  --color-canvas: #09090b;
+  --color-border: #27272a;
+  --color-hover: #27272a;
   /* The accent family; src/app/shell/accent/palette.ts derives other accents from it. */
   --color-accent: #2563eb;
   --color-on-accent: #ffffff;
-  --color-on-primary: #1f2328;
-  --color-surface: #f0f0f0;
-  --color-muted: #a6a6a6;
-  --color-input: #1e1e1e;
+  --color-on-primary: #09090b;
+  --color-surface: #fafafa;
+  --color-muted: #a1a1aa;
+  --color-input: #09090b;
   --color-component: #bb8cff;
   --color-slot: #f45cc4;
   /* The heart beside a request for donations. */
@@ -109,18 +110,18 @@
   --color-warning-action: #fcd34d;
   --color-success: #4ade80;
   --color-primary: #60a5fa;
-  --color-inverted: #1f2328;
+  --color-inverted: #09090b;
   --color-error: #fa8585;
   --color-error-bg: rgb(250 133 133 / 0.1);
   --color-error-border: rgb(250 133 133 / 0.4);
   --color-error-fill: #dc2626;
   --color-success-fill: #16a34a;
   /* Transparent backgrounds and the canvas rulers, which src/app/shell/theme.ts reads. */
-  --color-checkerboard: #3a3a3a;
-  --color-checkerboard-muted: #4a4a4a;
-  --color-ruler-bg: rgb(36, 36, 36);
-  --color-ruler-tick: rgb(102, 102, 102);
-  --color-ruler-text: rgb(140, 140, 140);
+  --color-checkerboard: #27272a;
+  --color-checkerboard-muted: #18181b;
+  --color-ruler-bg: rgb(18, 18, 21);
+  --color-ruler-tick: rgb(82, 82, 91);
+  --color-ruler-text: rgb(161, 161, 170);
   /* Syntax colors for code editors and viewers. */
   --color-code-keyword: #c4a7e7;
   --color-code-tag: #82aaff;
@@ -145,21 +146,21 @@
 
 html[data-theme='light'] {
   --color-panel: #ffffff;
-  --color-panel-secondary: #f7f8fa;
-  --color-panel-field: #f0f1f3;
-  --color-panel-field-hover: #e4e7ea;
+  --color-panel-secondary: #f4f4f5;
+  --color-panel-field: #f4f4f5;
+  --color-panel-field-hover: #e4e4e7;
   --color-panel-focus: #2563eb;
   --color-panel-selected: #2563eb;
-  --color-panel-selected-muted: #e5e7eb;
-  --color-canvas: #f3f4f6;
-  --color-border: #d8dce3;
-  --color-hover: #eef1f5;
+  --color-panel-selected-muted: #e4e4e7;
+  --color-canvas: #fafafa;
+  --color-border: #e4e4e7;
+  --color-hover: #f4f4f5;
   --color-accent: #2563eb;
   --color-primary: #1d4ed8;
   --color-on-primary: #ffffff;
   --color-inverted: #ffffff;
-  --color-surface: #1f2328;
-  --color-muted: #5f6673;
+  --color-surface: #09090b;
+  --color-muted: #71717a;
   --color-input: #ffffff;
   --color-component: #7c3aed;
   --color-slot: #db2777;
@@ -175,11 +176,11 @@ html[data-theme='light'] {
   --color-error: #b91c1c;
   --color-error-bg: rgb(185 28 28 / 0.08);
   --color-error-border: rgb(185 28 28 / 0.28);
-  --color-checkerboard: #d1d5db;
-  --color-checkerboard-muted: #e5e7eb;
-  --color-ruler-bg: rgb(250, 250, 251);
-  --color-ruler-tick: rgb(163, 171, 182);
-  --color-ruler-text: rgb(90, 99, 112);
+  --color-checkerboard: #d4d4d8;
+  --color-checkerboard-muted: #e4e4e7;
+  --color-ruler-bg: rgb(250, 250, 250);
+  --color-ruler-tick: rgb(161, 161, 170);
+  --color-ruler-text: rgb(113, 113, 122);
   --color-code-keyword: #7947a7;
   --color-code-tag: #145ca4;
   --color-code-string: #276b3b;

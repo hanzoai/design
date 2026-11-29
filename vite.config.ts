@@ -96,7 +96,7 @@ export default defineConfig(async ({ command, mode }) => {
     appType: cloudSite ? 'mpa' : 'spa',
     cacheDir: cloudSite ? 'node_modules/.vite-cloud' : undefined,
     publicDir: metrics ? false : 'public',
-    base: metrics ? '/admin/' : '/',
+    base: metrics ? '/admin/' : env.VITE_BASE || '/',
     build: {
       // Syntax is lowered to the supported browser baseline; APIs are not polyfilled.
       target: viteBuildTarget(),

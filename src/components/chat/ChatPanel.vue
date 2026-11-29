@@ -36,6 +36,7 @@ import { useChatReview } from '@/app/ai/review/use'
 import { didHitStepLimit } from '@/app/ai/tools'
 import { cloudBillingURL } from '@/app/cloud/integration'
 import { getActiveEditorStore, getActiveEditorStoreOrNull } from '@/app/editor/active-store'
+import { consumePendingHanzoPrompt, pendingHanzoPrompt } from '@/app/hanzo/bridge'
 import { useDateFormat } from '@/app/i18n/date'
 import { openSettingsDialog } from '@/app/settings/dialog'
 import { openExternalLink, toast } from '@/app/shell/ui'
@@ -385,6 +386,16 @@ watch(status, (now, before) => {
   if (now !== 'ready' || before === 'ready' || queueHeld) return
   sendNextQueued()
 })
+watch(
+  pendingHanzoPrompt,
+  (request) => {
+    if (!request) return
+    const next = consumePendingHanzoPrompt()
+    if (!next) return
+    sendOrQueue({ modelText: next.prompt, displayText: next.prompt, images: [], nodes: [] }, false)
+  },
+  { immediate: true }
+)
 const showContinue = computed(() => {
   if (history.readOnly.value || agentHistoryReadOnly.value) return false
   if (status.value !== 'ready') return false

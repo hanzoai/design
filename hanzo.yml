@@ -4,8 +4,19 @@
 # Deploys the static Vite web editor SPA (`dist/`) to https://design.hanzo.ai
 # and supports mounting inside https://hanzo.app/design via `?embed=hanzo`.
 
+test:
+  - name: web-spa
+    run: |
+      set -e
+      bun install --frozen-lockfile
+      bun run build:packages
+      bun run lint
+      bun run typecheck
+      bun test tests/app/hanzo/bridge.test.ts packages/emit/tests/a2ui.test.ts
+      VITE_OPENPENCIL_CLOUD=off bunx vite build
+
 site:
   slug: design
   dir: dist
-  on: [master]
+  on: [master, main]
   build: bun install --frozen-lockfile && bun run build:packages && VITE_OPENPENCIL_CLOUD=off bunx vite build

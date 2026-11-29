@@ -1,0 +1,11 @@
+# Canonical CI/CD config for hanzoai/design (Hanzo Design — web SPA),
+# read by hanzoai/ci and platform.hanzo.ai.
+#
+# Deploys the static Vite web editor SPA (`dist/`) to https://design.hanzo.ai
+# and supports mounting inside https://hanzo.app/design via `?embed=hanzo`.
+
+site:
+  slug: design
+  dir: dist
+  on: [master]
+  build: bun install --frozen-lockfile && bun run build:packages && VITE_OPENPENCIL_CLOUD=off bunx vite build

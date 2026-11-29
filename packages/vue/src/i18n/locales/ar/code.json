@@ -21,5 +21,8 @@
   "noSelection": "حدّد طبقة لرؤية الكود الخاص بها",
   "noSelectionDesignJSX": "أو اكتب Design JSX لإضافة طبقات جديدة إلى الصفحة.",
   "noSelectionComponents": "تُولَّد مكوّنات {framework} للطبقات المحددة.",
-  "writeJSX": "كتابة JSX"
+  "writeJSX": "كتابة JSX",
+  "sourceA2UI": "A2UI 1.0",
+  "sendToHanzo": "إرسال إلى Hanzo",
+  "sentToHanzo": "تم إرسال سطح A2UI 1.0 إلى Hanzo"
 }

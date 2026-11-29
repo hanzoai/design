@@ -10,6 +10,7 @@ import {
 } from '@codemirror/commands'
 import { html } from '@codemirror/lang-html'
 import { javascript } from '@codemirror/lang-javascript'
+import { json } from '@codemirror/lang-json'
 import { bracketMatching, foldGutter, foldKeymap, indentOnInput } from '@codemirror/language'
 import { lintKeymap } from '@codemirror/lint'
 import { searchKeymap } from '@codemirror/search'
@@ -88,6 +89,7 @@ const RUNTIME_TYPES = new Map(
 let externalUpdate = false
 
 function languageExtensions(language: CodeEditorLanguage): Extension {
+  if (language === 'a2ui') return json()
   if (language === 'html-css' || language === 'vue') return html()
   return [
     javascript({ jsx: true, typescript: true }),

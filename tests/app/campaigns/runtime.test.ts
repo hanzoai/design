@@ -110,6 +110,7 @@ describe('campaigns in the app', () => {
   test('shows served campaigns only while the daily ping is on', () => {
     const cloud = served({})
     receiveCampaigns({ campaigns: [cloud] })
+    appPreferences.value.sharing.dailyPing = true
     expect(campaigns.value.map((campaign) => campaign.id)).toContain('try-cloud')
     appPreferences.value.sharing.dailyPing = false
     expect(campaigns.value.map((campaign) => campaign.id)).not.toContain('try-cloud')

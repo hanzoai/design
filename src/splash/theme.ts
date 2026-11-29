@@ -5,7 +5,11 @@ import './style.css'
 
 // Runs inline in each page's head, before anything paints (`vite/boot-splash`), so the splash and
 // the page start in the theme the page will take.
-document.documentElement.dataset.theme = resolveAppTheme(
+const initialTheme = resolveAppTheme(
   readStoredTheme(),
   matchMedia('(prefers-color-scheme: dark)').matches
 )
+document.documentElement.dataset.theme = initialTheme
+document.documentElement.classList.toggle('dark', initialTheme === 'dark')
+document.documentElement.classList.toggle('light', initialTheme === 'light')
+document.documentElement.style.colorScheme = initialTheme

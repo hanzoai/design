@@ -3,8 +3,10 @@
 /// <reference types="unplugin-icons/types/vue" />
 
 interface ImportMetaEnv {
-  /** `on` only in official release builds; without it the app sends no pings or usage stats. */
+  /** `on` only when an explicit Hanzo feedback endpoint is configured; third-party pings stay off. */
   readonly VITE_OPENPENCIL_FEEDBACK?: string
+  /** Optional first-party feedback endpoint origin when telemetry is explicitly opted in. */
+  readonly VITE_HANZO_FEEDBACK_ORIGIN?: string
 }
 
 declare const __OPENPENCIL_APP_VERSION__: string

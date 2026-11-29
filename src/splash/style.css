@@ -1,20 +1,20 @@
 :root {
-  --loader-bg: #1e1e1e;
-  --loader-fg: 255, 255, 255;
+  --loader-bg: #09090b;
+  --loader-fg: 250, 250, 250;
 }
 @media (prefers-color-scheme: light) {
   :root {
-    --loader-bg: #f3f4f6;
-    --loader-fg: 32, 33, 36;
+    --loader-bg: #fafafa;
+    --loader-fg: 9, 9, 11;
   }
 }
 html[data-theme='dark'] {
-  --loader-bg: #1e1e1e;
-  --loader-fg: 255, 255, 255;
+  --loader-bg: #09090b;
+  --loader-fg: 250, 250, 250;
 }
 html[data-theme='light'] {
-  --loader-bg: #f3f4f6;
-  --loader-fg: 32, 33, 36;
+  --loader-bg: #fafafa;
+  --loader-fg: 9, 9, 11;
 }
 body {
   margin: 0;

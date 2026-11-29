@@ -30,15 +30,15 @@ export function openPencilPwaPlugin() {
       globIgnores: ['assets/shiki/**']
     },
     manifest: {
-      name: 'OpenPencil',
-      short_name: 'OpenPencil',
-      description: 'Open-source design editor',
+      name: 'Hanzo Design',
+      short_name: 'Hanzo Design',
+      description: 'AI-native vector design editor by Hanzo',
       display: 'standalone',
       orientation: 'any',
       start_url: '/',
       scope: '/',
-      theme_color: '#1e1e1e',
-      background_color: '#1e1e1e',
+      theme_color: '#09090b',
+      background_color: '#09090b',
       categories: ['design', 'productivity'],
       icons: [
         { src: '/brand/pwa-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

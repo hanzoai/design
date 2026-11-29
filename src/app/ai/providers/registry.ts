@@ -22,8 +22,8 @@ const MODEL_PROVIDER_ADAPTERS = {
         apiKey: config.apiKey,
         fetch: runtime.fetch,
         headers: {
-          'X-OpenRouter-Title': 'OpenPencil',
-          'HTTP-Referer': 'https://github.com/open-pencil/open-pencil'
+          'X-OpenRouter-Title': 'Hanzo Design',
+          'HTTP-Referer': 'https://design.hanzo.ai'
         }
       })
       return provider(profileModelID(config))

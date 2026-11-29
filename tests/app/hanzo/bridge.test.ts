@@ -222,12 +222,11 @@ describe('hanzo host bridge lifecycle, theme, AI provider & A2UI export', () => 
       customBaseURL: 'https://api.hanzo.ai/v1',
       customAPIType: 'completions'
     })
-    expect(profile).toMatchObject({
-      name: 'Hanzo AI (acme)',
-      modelID: 'enso',
-      customModelID: 'enso',
-      capabilities: ['tools', 'vision']
-    })
+    expect(profile).toBeDefined()
+    expect(profile?.name).toBe('Hanzo AI (acme)')
+    expect(profile?.modelID).toBe('enso')
+    expect(profile?.customModelID).toBe('enso')
+    expect([...(profile?.capabilities ?? [])]).toEqual(['tools', 'vision'])
     expect(aiModelSettings.value.assignments.design).toBe(HANZO_MODEL_ID)
   })
 })

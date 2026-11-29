@@ -48,10 +48,10 @@ export const cloudMessageDefaults = {
   errorNotCloudDescription:
     'The address answered, but not as Hanzo Cloud. Ask your team for the right one.',
   errorServerOutdatedHeading: 'This server needs an update',
-  errorServerOutdatedDescription:
-    'It runs an older version of Hanzo Cloud than this app supports.',
+  errorServerOutdatedDescription: 'It runs an older version of Hanzo Cloud than this app supports.',
   errorEditorOutdatedHeading: 'Update Hanzo Design to use this server',
-  errorEditorOutdatedDescription: 'This server needs a newer version of Hanzo Design than this one.',
+  errorEditorOutdatedDescription:
+    'This server needs a newer version of Hanzo Design than this one.',
   editorOutdatedBanner: params(
     '{host} needs a newer version of Hanzo Design. Update to keep working with your files there.'
   ),

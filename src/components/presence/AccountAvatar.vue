@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
+import { hanzoEmbedActive } from '@/app/hanzo/bridge'
 import PersonAvatar from '@/components/presence/PersonAvatar.vue'
 import { PEER_COLORS } from '@/constants'
 
@@ -18,6 +19,7 @@ const {
 } = defineProps<{ id: string; name: string; image?: string | null; size?: 'sm' | 'md' | 'lg' }>()
 
 const color = computed(() => {
+  if (hanzoEmbedActive.value) return '#3f3f46'
   let hash = 0
   for (const character of id) hash = (hash * 31 + (character.codePointAt(0) ?? 0)) >>> 0
   return PEER_COLORS[hash % PEER_COLORS.length] ?? PEER_COLORS[0]

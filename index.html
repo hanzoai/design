@@ -2,9 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="96x96" href="/brand/favicon-96x96.png" />
-    <link rel="icon" type="image/svg+xml" href="/brand/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/brand/hanzo-pen.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta
       name="viewport"
@@ -80,6 +78,21 @@
         -webkit-user-select: text;
       }
     </style>
+    <script>
+      if (location.pathname === '/api/embed') {
+        try { history.replaceState(null, '', '/' + location.search + location.hash); } catch (e) {}
+      }
+      if (location.search.indexOf('embed=hanzo') !== -1 && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          regs.forEach(function (r) { r.unregister().catch(function () {}); });
+        }).catch(function () {});
+        if ('caches' in window) {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) { caches.delete(k).catch(function () {}); });
+          }).catch(function () {});
+        }
+      }
+    </script>
   </head>
 
   <body>

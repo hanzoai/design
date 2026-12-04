@@ -38,6 +38,7 @@ import {
 import DocumentDeleteDialog from '@/components/home/document/DocumentDeleteDialog.vue'
 import DocumentEntry from '@/components/home/document/DocumentEntry.vue'
 import { ofKind, type DocumentKindFilter } from '@/components/home/document/filter'
+import { hanzoEmbedActive } from '@/app/hanzo/bridge'
 import HomeLayout from '@/components/home/HomeLayout.vue'
 import RecentFilesSection from '@/components/home/recent/RecentFilesSection.vue'
 import RecoverySection from '@/components/home/recovery/RecoverySection.vue'
@@ -112,7 +113,8 @@ const storageDescription = computed(() => {
   if (endpoint) {
     try {
       const hostname = new URL(endpoint).hostname
-      if (hostname.endsWith('.r2.cloudflarestorage.com')) label = storage.value.providerR2
+      if (hostname === 's3.hanzo.ai') label = 's3.hanzo.ai'
+      else if (hostname.endsWith('.r2.cloudflarestorage.com')) label = storage.value.providerR2
       else if (hostname.includes('amazonaws.com')) label = storage.value.providerAmazonS3
       else if (hostname.includes('backblazeb2.com')) label = storage.value.providerBackblaze
       else if (hostname) label = storage.value.providerS3
@@ -225,7 +227,7 @@ function formattedDate(updatedAt: string): string {
 
 <template>
   <HomeLayout data-test-id="recent-files-home">
-    <template #sidebar>
+    <template v-if="!hanzoEmbedActive" #sidebar>
       <HomeSidebar
         :cloud="CLOUD_INCLUDED"
         :active="places.active.value"
@@ -242,7 +244,7 @@ function formattedDate(updatedAt: string): string {
         @sign-out="places.signOut"
       />
     </template>
-    <template #locations>
+    <template v-if="!hanzoEmbedActive" #locations>
       <HomeLocationMenu
         :cloud="CLOUD_INCLUDED"
         :active="places.active.value"

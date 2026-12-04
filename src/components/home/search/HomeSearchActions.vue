@@ -6,6 +6,7 @@ import type { DocumentKind } from '@open-pencil/scene-graph'
 import { useViewportKind } from '@open-pencil/vue/editor/viewport-kind'
 import { useMessages } from '@open-pencil/vue/i18n'
 
+import { hanzoEmbedActive } from '@/app/hanzo/bridge'
 import { openFileDialog } from '@/app/shell/menu/use'
 import { activeTab } from '@/app/tabs'
 import { DOCUMENT_KIND_ICONS } from '@/components/document/kinds'
@@ -61,7 +62,7 @@ watch(
 </script>
 
 <template>
-  <div class="mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-center">
+  <div class="mb-4 flex flex-col gap-3 md:mb-6 md:flex-row md:items-center" :class="hanzoEmbedActive ? 'md:pe-28' : ''">
     <AppInput
       ref="searchInput"
       v-model="query"

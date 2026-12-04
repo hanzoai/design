@@ -11,7 +11,8 @@ const supportURL = 'https://caniuse.com/native-filesystem-api'
 
 const files = useMessages('files')
 const common = useMessages('common')
-const show = !IS_TAURI && !supportsFileSystemAccess()
+// Local File System Access API is optional; files use s3.hanzo.ai storage or standard browser open/download.
+const show = false
 </script>
 
 <template>

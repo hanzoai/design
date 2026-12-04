@@ -1,5 +1,5 @@
-import { useDevicesList, useLocalStorage, useUserMedia } from '@vueuse/core'
-import { computed, effectScope, ref, shallowRef, watch } from 'vue'
+import { useLocalStorage, useUserMedia } from '@vueuse/core'
+import { computed, effectScope, onScopeDispose, ref, shallowRef, watch } from 'vue'
 
 import type { RoomSession } from '@/app/collab/session'
 
@@ -19,21 +19,63 @@ export interface VoiceCallOptions {
 }
 
 /** A voice call controller; the app uses the one `useVoiceCall()` holds for the window. */
-export function createVoiceCall({ navigator }: VoiceCallOptions = {}) {
+export function createVoiceCall({ navigator: nav }: VoiceCallOptions = {}) {
+  const activeNavigator = nav ?? (typeof globalThis !== 'undefined' ? globalThis.navigator : undefined)
   // Device IDs are per browser and origin, so the choice is a per-device convenience.
   const inputId = useLocalStorage('open-pencil:voice:input', SYSTEM_DEVICE)
   const outputId = useLocalStorage('open-pencil:voice:output', SYSTEM_DEVICE)
-  const devices = useDevicesList({ navigator, constraints: { audio: true, video: false } })
+  // Enumerate media devices lazily (only when the user joins a voice call) so page load never
+  // triggers unsolicited Camera/Microphone Permissions-Policy errors in embedded/restricted frames.
+  const allDevices = ref<MediaDeviceInfo[]>([])
+  const audioInputs = computed(() =>
+    allDevices.value.filter((device) => device.kind === 'audioinput')
+  )
+  const audioOutputs = computed(() =>
+    allDevices.value.filter((device) => device.kind === 'audiooutput')
+  )
+  let listeningDeviceChange = false
+
+  async function refreshDevices(): Promise<MediaDeviceInfo[]> {
+    const mediaDevices = activeNavigator?.mediaDevices
+    if (!mediaDevices?.enumerateDevices) return []
+    try {
+      const listed = await mediaDevices.enumerateDevices()
+      allDevices.value = listed
+      return listed
+    } catch {
+      allDevices.value = []
+      return []
+    }
+  }
+
+  const onDeviceChange = () => {
+    void refreshDevices()
+  }
+
+  function listenDeviceChanges() {
+    if (listeningDeviceChange) return
+    const mediaDevices = activeNavigator?.mediaDevices
+    if (!mediaDevices?.addEventListener) return
+    mediaDevices.addEventListener('devicechange', onDeviceChange)
+    listeningDeviceChange = true
+  }
+
+  onScopeDispose(() => {
+    if (!listeningDeviceChange) return
+    activeNavigator?.mediaDevices?.removeEventListener?.('devicechange', onDeviceChange)
+    listeningDeviceChange = false
+  })
+
   // A saved microphone that is unplugged falls back to the system's.
   const inputDevice = computed(() =>
-    devices.audioInputs.value.some((device) => device.deviceId === inputId.value)
+    audioInputs.value.some((device) => device.deviceId === inputId.value)
       ? inputId.value
       : SYSTEM_DEVICE
   )
   /** What calls play through; an empty sink is the system's. */
   const sinkId = computed(() =>
     outputId.value !== SYSTEM_DEVICE &&
-    devices.audioOutputs.value.some((device) => device.deviceId === outputId.value)
+    audioOutputs.value.some((device) => device.deviceId === outputId.value)
       ? outputId.value
       : ''
   )
@@ -47,7 +89,7 @@ export function createVoiceCall({ navigator }: VoiceCallOptions = {}) {
     video: false
   }))
   // Device changes restart the microphone here, where a failure can be reported.
-  const microphone = useUserMedia({ navigator, constraints, autoSwitch: false })
+  const microphone = useUserMedia({ navigator: activeNavigator, constraints, autoSwitch: false })
 
   /** The room whose call this window is in; one at a time, since there is one microphone. */
   const room = shallowRef<RoomSession | null>(null)
@@ -74,12 +116,21 @@ export function createVoiceCall({ navigator }: VoiceCallOptions = {}) {
 
   async function openMicrophone(): Promise<VoiceCallError | null> {
     if (!microphone.isSupported.value) return 'unsupported'
-    if (!(await devices.ensurePermissions())) {
-      return devices.audioInputs.value.length === 0 ? 'no-microphone' : 'denied'
-    }
+    listenDeviceChanges()
+    const before = await refreshDevices()
     try {
-      return (await microphone.start()) ? null : 'unavailable'
-    } catch {
+      const started = await microphone.start()
+      if (!started) return before.some((d) => d.kind === 'audioinput') ? 'unavailable' : 'no-microphone'
+      await refreshDevices()
+      return null
+    } catch (caught) {
+      const name = caught instanceof Error ? caught.name : ''
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        return 'denied'
+      }
+      if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        return 'no-microphone'
+      }
       return 'unavailable'
     }
   }
@@ -135,8 +186,8 @@ export function createVoiceCall({ navigator }: VoiceCallOptions = {}) {
     inputId,
     outputId,
     sinkId,
-    microphones: devices.audioInputs,
-    speakers: devices.audioOutputs,
+    microphones: audioInputs,
+    speakers: audioOutputs,
     join,
     leave,
     setMuted,

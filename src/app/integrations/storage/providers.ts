@@ -6,12 +6,12 @@ import type { StorageCoverDrawer } from './types'
 
 export const S3_STORAGE_PROVIDER = defineStorageProvider({
   id: 's3-compatible',
-  label: 'S3 storage',
-  description: 'AWS S3, Backblaze B2, Cloudflare R2, MinIO, and compatible storage',
+  label: 'Hanzo S3 (s3.hanzo.ai)',
+  description: 'Hanzo S3 (https://s3.hanzo.ai) and S3-compatible object storage',
   preferenceFields: [
-    { id: 'endpoint', label: 'Endpoint', kind: 'url', required: true },
-    { id: 'bucket', label: 'Bucket', kind: 'text', required: true },
-    { id: 'region', label: 'Region', kind: 'text' }
+    { id: 'endpoint', label: 'Endpoint', kind: 'url', required: true, placeholder: 'https://s3.hanzo.ai' },
+    { id: 'bucket', label: 'Bucket', kind: 'text', required: true, placeholder: 'hanzo-design' },
+    { id: 'region', label: 'Region', kind: 'text', placeholder: 'us-east-1' }
   ],
   credentialFields: [
     { id: 'access-key-id', label: 'Access key ID', required: true },

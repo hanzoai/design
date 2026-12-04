@@ -159,7 +159,7 @@ export function takeWebUpdate(update: WaitingUpdate): void {
  */
 export function useWebUpdates(): void {
   // Plain HTTP away from localhost has no service workers, as some browsers do not.
-  if (IS_TAURI || !('serviceWorker' in navigator)) return
+  if (IS_TAURI || !('serviceWorker' in navigator) || location.search.includes('embed=hanzo')) return
   const overlays = useOpenOverlays()
   // A first visit's worker taking control of the page is no new version.
   const controlledAtStart = navigator.serviceWorker.controller !== null

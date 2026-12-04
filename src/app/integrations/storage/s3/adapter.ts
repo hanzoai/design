@@ -5,7 +5,10 @@ import { extractFigThumbnailFromReader } from '@open-pencil/fig'
 import { appendAll } from '@open-pencil/std/arrays'
 import { errorMessage } from '@open-pencil/std/errors'
 
+import { hasHanzoStorageSession } from '@/app/hanzo/bridge'
 import { isTauri } from '@/app/tauri/env'
+
+import { createHanzoCloudS3Adapter } from './hanzo-cloud'
 
 import {
   NAMESPACE_MARKER_BODY,
@@ -118,8 +121,18 @@ export interface S3StorageAdapter extends StorageAdapter {
   testConnection(): Promise<S3ConnectionResult>
 }
 
+async function hasManualS3Credentials(runtime: StorageProviderRuntime): Promise<boolean> {
+  const [accessKeyId, secretAccessKey] = await Promise.all([
+    runtime.resolveCredential(ACCESS_KEY_FIELD),
+    runtime.resolveCredential(SECRET_KEY_FIELD)
+  ])
+  return Boolean(accessKeyId?.trim() && secretAccessKey?.trim())
+}
+
 export function createS3StorageAdapter(runtime: StorageProviderRuntime): S3StorageAdapter {
-  return {
+  const hanzoAdapter = createHanzoCloudS3Adapter(runtime)
+  const useHanzo = async () => hasHanzoStorageSession() && !(await hasManualS3Credentials(runtime))
+  const s3Adapter: S3StorageAdapter = {
     async testConnection() {
       const config = await resolveConfig(runtime)
       try {
@@ -304,6 +317,67 @@ export function createS3StorageAdapter(runtime: StorageProviderRuntime): S3Stora
           size: object.size,
           etag: null
         }))
+      }
+    }
+  }
+
+  return {
+    async testConnection() {
+      if (await useHanzo()) {
+        const res = await hanzoAdapter.testConnection()
+        return { ...res, corsApplied: false, isCORSFailure: false, corsError: null }
+      }
+      return s3Adapter.testConnection()
+    },
+    async listDocuments() {
+      return (await useHanzo()) ? hanzoAdapter.listDocuments() : s3Adapter.listDocuments()
+    },
+    async getDocument(id, onProgress, signal) {
+      return (await useHanzo())
+        ? hanzoAdapter.getDocument(id, onProgress, signal)
+        : s3Adapter.getDocument(id, onProgress, signal)
+    },
+    async putDocument(id, bytes, metadata, onProgress, options) {
+      return (await useHanzo())
+        ? hanzoAdapter.putDocument(id, bytes, metadata, onProgress, options)
+        : s3Adapter.putDocument(id, bytes, metadata, onProgress, options)
+    },
+    async deleteDocument(id) {
+      return (await useHanzo()) ? hanzoAdapter.deleteDocument(id) : s3Adapter.deleteDocument(id)
+    },
+    async getDocumentMetadata(id) {
+      return (await useHanzo())
+        ? (hanzoAdapter.getDocumentMetadata?.(id) ?? null)
+        : (s3Adapter.getDocumentMetadata?.(id) ?? null)
+    },
+    async getUsage() {
+      return (await useHanzo()) ? hanzoAdapter.getUsage() : s3Adapter.getUsage()
+    },
+    async getThumbnail(id) {
+      return (await useHanzo())
+        ? (hanzoAdapter.getThumbnail?.(id) ?? null)
+        : (s3Adapter.getThumbnail?.(id) ?? null)
+    },
+    libraryObjects: {
+      async getObject(key) {
+        return (await useHanzo())
+          ? hanzoAdapter.libraryObjects!.getObject(key)
+          : s3Adapter.libraryObjects!.getObject(key)
+      },
+      async getObjectValue(key) {
+        return (await useHanzo())
+          ? hanzoAdapter.libraryObjects!.getObjectValue!(key)
+          : s3Adapter.libraryObjects!.getObjectValue!(key)
+      },
+      async putObject(key, bytes, contentType, options) {
+        return (await useHanzo())
+          ? hanzoAdapter.libraryObjects!.putObject(key, bytes, contentType, options)
+          : s3Adapter.libraryObjects!.putObject(key, bytes, contentType, options)
+      },
+      async listObjects(prefix) {
+        return (await useHanzo())
+          ? hanzoAdapter.libraryObjects!.listObjects(prefix)
+          : s3Adapter.libraryObjects!.listObjects(prefix)
       }
     }
   }

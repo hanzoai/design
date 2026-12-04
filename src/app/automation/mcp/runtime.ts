@@ -102,6 +102,13 @@ export function createMCPRuntimeService(dependencies: MCPRuntimeDependencies) {
   }
 
   async function refreshOperation(): Promise<MCPRuntimeResult> {
+    if (!dependencies.canConnect()) {
+      state.version = null
+      state.agentSessionEvents = false
+      dependencies.setToolDescriptors([])
+      if (state.status !== 'error') state.status = 'stopped'
+      return { ok: true }
+    }
     state.checking = true
     try {
       const health = await dependencies.readHealth(server?.authToken)

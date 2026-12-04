@@ -66,6 +66,17 @@ import RenameSelectionDialog from '@/components/selection/RenameSelectionDialog.
 import LoadingScreen from '@/components/shell/LoadingScreen.vue'
 import TabBar from '@/components/TabBar.vue'
 import { IS_BROWSER } from '@/constants'
+import {
+  consumePendingHanzoCommand,
+  hanzoEmbedActive,
+  pendingHanzoCommand,
+  postDesignStateToHost,
+  postDesignTabsToHost
+} from '@/app/hanzo/bridge'
+import { homeLocation } from '@/app/home/location'
+import { openSettingsDialog } from '@/app/settings/dialog'
+import { openFileDialog } from '@/app/shell/menu/files'
+import { switchTab, useTabsStore } from '@/app/tabs'
 
 const route = useRoute()
 /**
@@ -293,6 +304,73 @@ onMounted(async () => {
   }
 })
 
+const tabsStore = useTabsStore()
+
+watch(
+  [tabsStore.tabs, tabsStore.activeTabId, hanzoEmbedActive],
+  ([list, _activeId, embedded]) => {
+    if (!embedded) return
+    const docTabs = list
+      .filter((t) => !t.isHome)
+      .map((t) => ({
+        id: t.id,
+        name: t.name || 'Untitled',
+        active: Boolean(t.isActive),
+        dirty: Boolean(t.isDirty)
+      }))
+    postDesignTabsToHost(docTabs)
+  },
+  { immediate: true, deep: true }
+)
+
+function activateHomeTab(): void {
+  ensureHomeTab()
+  const home = getTabsSnapshot().find((tab) => tab.kind !== 'document')
+  if (home) switchTab(home.id)
+}
+
+watch(
+  pendingHanzoCommand,
+  (req) => {
+    if (!req) return
+    const item = consumePendingHanzoCommand()
+    if (!item) return
+    if (item.command === 'new') {
+      createDocumentTab('design')
+    } else if (item.command === 'open') {
+      void openFileDialog()
+    } else if (item.command === 'recent') {
+      activateHomeTab()
+      homeLocation.value = { kind: 'recent' }
+    } else if (item.command === 'storage') {
+      activateHomeTab()
+      homeLocation.value = { kind: 'storage' }
+    } else if (item.command === 'storage-settings') {
+      openSettingsDialog('storage')
+    } else if (item.command === 'tab-select' && item.tabId) {
+      switchTab(item.tabId)
+    } else if (item.command === 'tab-close' && item.tabId) {
+      void tabsStore.closeTab(item.tabId)
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  [activeTab, homeLocation, hanzoEmbedActive],
+  ([tab, loc, embedded]) => {
+    if (!embedded) return
+    if (tab && tab.kind === 'document') {
+      postDesignStateToHost('canvas')
+    } else if (loc.kind === 'storage') {
+      postDesignStateToHost('storage')
+    } else {
+      postDesignStateToHost('recent')
+    }
+  },
+  { immediate: true }
+)
+
 onUnmounted(() => {
   stopWebMCP?.()
   void stopMCPRuntime()
@@ -312,7 +390,7 @@ onUnmounted(() => {
     <CloudCommunityBanner />
     <RenameSelectionDialog />
     <CommandPalette />
-    <TabBar />
+    <TabBar v-if="!hanzoEmbedActive || (activeTab && activeTab.kind === 'document')" />
     <HomeWorkspace
       v-show="activeTab && activeTab.kind !== 'document'"
       @new-document="createDocumentTab"

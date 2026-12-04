@@ -43,7 +43,7 @@ html:has(#app:empty) {
   content: '';
   width: 40px;
   height: 40px;
-  background: url('/brand/app-icon.svg') center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20fill%3D%22none%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%2318181B%22/%3E%3Cg%20transform%3D%22translate%285%205%29%20scale%280.9167%29%22%20stroke%3D%22%23FAFAFA%22%20stroke-width%3D%221.9%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M15.707%2021.293a1%201%200%200%201-1.414%200l-1.586-1.586a1%201%200%200%201%200-1.414l5.586-5.586a1%201%200%200%201%201.414%200l1.586%201.586a1%201%200%200%201%200%201.414z%22/%3E%3Cpath%20d%3D%22m18%2013-1.375-6.874a1%201%200%200%200-.746-.776L3.235%202.028a1%201%200%200%200-1.207%201.207L5.35%2015.879a1%201%200%200%200%20.776.746L13%2018%22/%3E%3Cpath%20d%3D%22m2.3%202.3%207.286%207.286%22/%3E%3Ccircle%20cx%3D%2211%22%20cy%3D%2211%22%20r%3D%222%22/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
 }
 #boot-splash .bar {
   position: absolute;

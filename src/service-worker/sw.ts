@@ -25,6 +25,13 @@ self.addEventListener('message', (event: ExtendableMessageEvent) => {
     void self.skipWaiting()
 })
 
+self.addEventListener('install', () => {
+  void self.skipWaiting()
+})
+self.addEventListener('activate', (event: ExtendableEvent) => {
+  event.waitUntil(self.clients.claim())
+})
+
 precacheAndRoute(self.__WB_MANIFEST)
 cleanupOutdatedCaches()
 

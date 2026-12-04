@@ -14,8 +14,25 @@ import {
 } from '@/app/ai/models'
 import { updateAISetupState } from '@/app/settings/preferences/store'
 import { setAppTheme } from '@/app/shell/theme'
+import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 
 export const HANZO_DESIGN_BRIDGE_VERSION = '1.0' as const
+
+export interface HanzoSession {
+  readonly token: string
+  readonly apiBase: string
+  readonly org: string
+}
+
+export const hanzoSession = ref<HanzoSession | null>(null)
+
+export function getHanzoSession(): HanzoSession | null {
+  return hanzoSession.value
+}
+
+export function hasHanzoStorageSession(): boolean {
+  return Boolean(hanzoSession.value?.token)
+}
 export const DEFAULT_HANZO_API_BASE = 'https://api.hanzo.ai'
 export const DEFAULT_HANZO_AI_MODEL = 'enso'
 
@@ -43,10 +60,39 @@ export interface HanzoDesignPromptMessage {
   readonly prompt: string
 }
 
+export type HanzoDesignCommand =
+  | 'new'
+  | 'open'
+  | 'recent'
+  | 'storage'
+  | 'storage-settings'
+  | 'tab-select'
+  | 'tab-close'
+
+export interface HanzoDesignTabInfo {
+  readonly id: string
+  readonly name: string
+  readonly active: boolean
+  readonly dirty?: boolean
+}
+
+export interface HanzoDesignCommandMessage {
+  readonly type: 'hanzo:design:command'
+  readonly command: HanzoDesignCommand
+  readonly tabId?: string
+}
+
+export interface HanzoHostCommandRequest {
+  readonly id: string
+  readonly command: HanzoDesignCommand
+  readonly tabId?: string
+}
+
 export type HanzoDesignIncomingMessage =
   | HanzoDesignInitMessage
   | HanzoDesignThemeMessage
   | HanzoDesignPromptMessage
+  | HanzoDesignCommandMessage
 
 export interface HanzoDesignReadyMessage {
   readonly type: 'hanzo:design:ready'
@@ -87,10 +133,20 @@ const EXACT_ALLOWED_ORIGINS = new Set([
 ])
 
 /** Reactive flag set when running embedded inside hanzo.app or another allowed host iframe. */
-export const hanzoEmbedActive = ref(false)
+export const hanzoEmbedActive = ref(typeof window !== 'undefined' ? isHanzoEmbed(window) : false)
 
 /** Latest prompt handed off by hanzo.app via `hanzo:design:prompt`, consumed by ChatPanel. */
 export const pendingHanzoPrompt = ref<HanzoHostPromptRequest | null>(null)
+
+/** Latest sidebar command sent by hanzo.app via `hanzo:design:command`, consumed by WorkspaceView. */
+export const pendingHanzoCommand = ref<HanzoHostCommandRequest | null>(null)
+
+export function consumePendingHanzoCommand(): HanzoHostCommandRequest | null {
+  const current = pendingHanzoCommand.value
+  if (!current) return null
+  pendingHanzoCommand.value = null
+  return current
+}
 
 let verifiedHostOrigin: string | null = null
 
@@ -174,6 +230,8 @@ interface RawHanzoBridgeMessage {
   readonly type?: unknown
   readonly theme?: unknown
   readonly prompt?: unknown
+  readonly command?: unknown
+  readonly tabId?: unknown
   readonly token?: unknown
   readonly apiBase?: unknown
   readonly org?: unknown
@@ -188,6 +246,25 @@ export function parseHanzoHostMessage(data: unknown): HanzoDesignIncomingMessage
   if (!isRawBridgeMessage(data)) return null
   if (data.type === 'hanzo:design:theme') {
     return isHostTheme(data.theme) ? { type: 'hanzo:design:theme', theme: data.theme } : null
+  }
+  if (data.type === 'hanzo:design:command') {
+    const cmd = data.command
+    if (
+      cmd === 'new' ||
+      cmd === 'open' ||
+      cmd === 'recent' ||
+      cmd === 'storage' ||
+      cmd === 'storage-settings' ||
+      cmd === 'tab-select' ||
+      cmd === 'tab-close'
+    ) {
+      return {
+        type: 'hanzo:design:command',
+        command: cmd,
+        ...(typeof data.tabId === 'string' && data.tabId ? { tabId: data.tabId } : {})
+      }
+    }
+    return null
   }
   if (data.type === 'hanzo:design:prompt') {
     if (typeof data.prompt !== 'string') return null
@@ -315,6 +392,28 @@ export function postA2UIExportToHost(
   return true
 }
 
+export function postDesignTabsToHost(
+  tabs: readonly HanzoDesignTabInfo[],
+  parentWindow: HanzoBridgeParentTarget | null = IS_BROWSER && window.parent !== window
+    ? window.parent
+    : null
+): boolean {
+  if (!parentWindow) return false
+  parentWindow.postMessage({ type: 'hanzo:design:tabs', tabs }, targetOriginForHost())
+  return true
+}
+
+export function postDesignStateToHost(
+  location: 'recent' | 'storage' | 'canvas',
+  parentWindow: HanzoBridgeParentTarget | null = IS_BROWSER && window.parent !== window
+    ? window.parent
+    : null
+): boolean {
+  if (!parentWindow) return false
+  parentWindow.postMessage({ type: 'hanzo:design:state', location }, targetOriginForHost())
+  return true
+}
+
 export interface HanzoBridgeRuntime {
   readonly win?: HanzoBridgeWindow
   readonly syncTheme?: (theme: HanzoHostTheme) => void
@@ -356,12 +455,28 @@ export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => vo
     }
     if (message.type === 'hanzo:design:init') {
       if (message.theme) syncTheme(message.theme)
+      if (message.token?.trim()) {
+        hanzoSession.value = {
+          token: message.token.trim(),
+          apiBase: (message.apiBase?.trim() || DEFAULT_HANZO_API_BASE).replace(/\/+$/, ''),
+          org: message.org?.trim() || ''
+        }
+        emitStorageWorkspaceEvent({ providerId: 's3-compatible', kind: 'changed' })
+      }
       void configureAI({
         token: message.token,
         apiBase: message.apiBase,
         org: message.org,
         model: message.model
       })
+      return
+    }
+    if (message.type === 'hanzo:design:command') {
+      pendingHanzoCommand.value = {
+        id: crypto.randomUUID(),
+        command: message.command,
+        ...(message.tabId ? { tabId: message.tabId } : {})
+      }
       return
     }
     onPrompt(message.prompt)

@@ -5,6 +5,7 @@ import { parseToolDescriptor, type ToolDescriptor } from '@open-pencil/mcp/tools
 import { DEADLINE_MS } from '@open-pencil/std/timing'
 
 import { APP_VERSION } from '@/app/runtime/version'
+import { isTauri } from '@/app/tauri/env'
 
 import {
   mcpFailure,
@@ -111,6 +112,15 @@ function parseAutomationHealth(value: unknown): AutomationHealth | null {
 export async function probeAutomationHealth(
   authToken: string | null
 ): Promise<AutomationHealth | null> {
+  if (
+    typeof window !== 'undefined' &&
+    window.location?.protocol === 'https:' &&
+    AUTOMATION_HTTP_URL.startsWith('http://127.0.0.1') &&
+    !isTauri()
+  ) {
+    healthFailure = mcpFailure('unreachable', AUTOMATION_HTTP_URL)
+    return null
+  }
   try {
     const headers = authToken ? { Authorization: `Bearer ${authToken}` } : undefined
     const res = await fetch(`${AUTOMATION_HTTP_URL}/health`, {

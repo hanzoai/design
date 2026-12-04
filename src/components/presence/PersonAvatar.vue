@@ -5,6 +5,7 @@ import { colorToCSS } from '@open-pencil/scene-graph/color'
 import type { Color } from '@open-pencil/scene-graph/primitives'
 import { useMessages } from '@open-pencil/vue/i18n'
 
+import { hanzoEmbedActive } from '@/app/hanzo/bridge'
 import { initials } from '@/app/presence/initials'
 
 import { personFill } from './color'
@@ -42,7 +43,7 @@ const voiceState = computed(() => {
   <span :class="ui.person()" :data-voice="voiceState === 'none' ? undefined : voiceState">
     <span
       :class="avatar({ size, bordered: true, following, interactive, voice: voiceState })"
-      :style="{ background: personFill(color) }"
+      :style="hanzoEmbedActive ? { background: '#27272a', color: '#fafafa' } : { background: personFill(color) }"
     >
       {{ initials(name) }}
     </span>

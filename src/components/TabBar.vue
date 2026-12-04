@@ -11,11 +11,16 @@ import { DOCUMENT_KIND_ICONS } from '@/components/document/kinds'
 import PreparationIndicator from '@/components/preparation/tab/PreparationIndicator.vue'
 import { useScrollOverflow } from '@/components/ui/list/useScrollOverflow'
 import Tip from '@/components/ui/overlay/Tip.vue'
+import { hanzoEmbedActive } from '@/app/hanzo/bridge'
+import DesignMenuButton from '@/components/shell/DesignMenuButton.vue'
 import tabBarTheme from '@/theme/tabs/bar'
 
 const files = useMessages('files')
 
 const { tabs, activeTabId, switchTab, closeTab } = useTabsStore()
+const visibleTabs = computed(() =>
+  hanzoEmbedActive.value ? tabs.value.filter((tab) => !tab.isHome) : tabs.value
+)
 const tabBarStyles = tv(tabBarTheme)
 const baseStyles = tabBarStyles()
 
@@ -73,8 +78,9 @@ function onClose(e: MouseEvent, tabId: string) {
     v-model="modelValue"
     data-slot="tab-bar"
     activation-mode="automatic"
-    :class="baseStyles.root()"
+    :class="[baseStyles.root(), hanzoEmbedActive ? 'h-12 pe-32' : '']"
   >
+    <DesignMenuButton />
     <div
       ref="scroller"
       :class="baseStyles.scroller()"
@@ -83,7 +89,7 @@ function onClose(e: MouseEvent, tabId: string) {
     >
       <TabsList :class="baseStyles.list()">
         <div
-          v-for="tab in tabs"
+          v-for="tab in visibleTabs"
           :key="tab.id"
           data-slot="tab-item"
           :data-active="tab.isActive || undefined"

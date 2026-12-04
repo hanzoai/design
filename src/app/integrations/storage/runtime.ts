@@ -1,3 +1,4 @@
+import { hasHanzoStorageSession } from '@/app/hanzo/bridge'
 import { appCredentialServices } from '@/app/settings/credentials/app'
 import { credentialRef } from '@/app/settings/credentials/reference'
 import type { CredentialRef, CredentialStatus } from '@/app/settings/credentials/types'
@@ -40,6 +41,7 @@ export async function storageCredentialStatuses(
 
 /** Required preferences are filled in and every required credential is saved. */
 export async function isStorageConfigured(providerID: StorageProviderID): Promise<boolean> {
+  if (providerID === 's3-compatible' && hasHanzoStorageSession()) return true
   if (!storagePreferencesComplete(providerID)) return false
   const statuses = await storageCredentialStatuses(providerID)
   return storageProviderRegistry
@@ -81,6 +83,9 @@ export function createStorageAdapter(location: StorageLocation): StorageAdapter 
  * that sign in rather than store fields throw it from their own calls.
  */
 export async function openStorageAdapter(location: StorageLocation): Promise<StorageAdapter> {
+  if (location.providerId === 's3-compatible' && hasHanzoStorageSession()) {
+    return createStorageAdapter(location)
+  }
   const provider = registry.get(location.providerId)
   const required = provider.preferenceFields.filter((field) => field.required)
   const preferences = readStoragePreferences(location.providerId)

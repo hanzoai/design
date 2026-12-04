@@ -93,12 +93,12 @@ function runChosenAction() {
 <template>
   <div class="shrink-0 border-b border-border">
     <div class="flex items-center gap-2 px-2 py-1.5">
-      <BrandMark
+      <span
         data-test-id="app-logo"
-        variant="app-icon"
-        :appearance="resolvedAppTheme"
-        class="size-6"
-      />
+        class="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-panel-field text-surface"
+      >
+        <icon-lucide-pen-tool class="size-3.5" />
+      </span>
       <input
         v-if="editingName"
         ref="nameInput"

@@ -1,5 +1,7 @@
 import { useLocalStorage } from '@vueuse/core'
 
+import { hasHanzoStorageSession } from '@/app/hanzo/bridge'
+
 import { storageProviderRegistry } from './providers'
 import type { StorageFieldID, StorageProviderID } from './types'
 
@@ -12,10 +14,19 @@ export const activeStorageProviderID = useLocalStorage<StorageProviderID>(
 
 const storedPreferences = useLocalStorage<StoragePreferences>('open-pencil:storage:preferences', {})
 
+export const DEFAULT_HANZO_S3_ENDPOINT = 'https://s3.hanzo.ai'
+export const DEFAULT_HANZO_S3_BUCKET = 'hanzo-design'
+
 export function readStoragePreferences(
   providerID: StorageProviderID
 ): Readonly<Record<StorageFieldID, string>> {
-  return { ...storedPreferences.value[providerID] }
+  const saved: Record<StorageFieldID, string> = { ...storedPreferences.value[providerID] }
+  if (providerID === 's3-compatible') {
+    if (!saved.endpoint?.trim()) saved.endpoint = DEFAULT_HANZO_S3_ENDPOINT
+    if (!saved.region?.trim()) saved.region = 'us-east-1'
+    if (!saved.bucket?.trim() && hasHanzoStorageSession()) saved.bucket = DEFAULT_HANZO_S3_BUCKET
+  }
+  return saved
 }
 
 export function writeStoragePreference(

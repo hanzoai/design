@@ -14,6 +14,11 @@ import {
 } from '@/app/ai/models'
 import { updateAISetupState } from '@/app/settings/preferences/store'
 import { setAppTheme } from '@/app/shell/theme'
+import { createStoredDocument } from '@/app/storage/workspace/create'
+import { createDocumentTab, showNewTab } from '@/app/tabs'
+
+import { hanzoLocation } from './cloud/provider'
+import { useHostSession } from './cloud/session'
 
 export const HANZO_DESIGN_BRIDGE_VERSION = '1.0' as const
 export const DEFAULT_HANZO_API_BASE = 'https://api.hanzo.ai'
@@ -43,10 +48,19 @@ export interface HanzoDesignPromptMessage {
   readonly prompt: string
 }
 
+/** What hanzo.app's sidebar asks of the editor: a new design, or the files to open one from. */
+export type HanzoDesignCommand = 'new' | 'open'
+
+export interface HanzoDesignCommandMessage {
+  readonly type: 'hanzo:design:command'
+  readonly command: HanzoDesignCommand
+}
+
 export type HanzoDesignIncomingMessage =
   | HanzoDesignInitMessage
   | HanzoDesignThemeMessage
   | HanzoDesignPromptMessage
+  | HanzoDesignCommandMessage
 
 export interface HanzoDesignReadyMessage {
   readonly type: 'hanzo:design:ready'
@@ -80,10 +94,17 @@ export interface HanzoBridgeWindow {
   removeEventListener(type: 'message', listener: (event: MessageEvent) => void): void
 }
 
+/**
+ * The applications that may embed and direct the editor. Customers publish their own sites on
+ * subdomains of hanzo.app, so no subdomain is trusted.
+ */
 const EXACT_ALLOWED_ORIGINS = new Set([
   'https://hanzo.app',
   'https://app.hanzo.ai',
-  'https://hanzo.ai'
+  'https://hanzo.ai',
+  'https://hanzo.team',
+  'tauri://localhost',
+  'http://tauri.localhost'
 ])
 
 /** Reactive flag set when running embedded inside hanzo.app or another allowed host iframe. */
@@ -103,11 +124,11 @@ export function consumePendingHanzoPrompt(): HanzoHostPromptRequest | null {
 
 /**
  * Validates that a `MessageEvent.origin` belongs to an authorized Hanzo host:
- * `https://hanzo.app`, `https://app.hanzo.ai`, `https://hanzo.ai`, `https://*.hanzo.app`,
- * `http://localhost:*`, or `http://127.0.0.1:*`.
+ * Hanzo's own sites, its desktop app, `http://localhost:*`, or `http://127.0.0.1:*`.
  */
 export function isAllowedHanzoHostOrigin(origin: string): boolean {
   if (!origin || origin === 'null') return false
+  if (EXACT_ALLOWED_ORIGINS.has(origin)) return true
   let parsed: URL
   try {
     parsed = new URL(origin)
@@ -115,16 +136,6 @@ export function isAllowedHanzoHostOrigin(origin: string): boolean {
     return false
   }
   if (parsed.origin !== origin || parsed.username || parsed.password) return false
-  if (EXACT_ALLOWED_ORIGINS.has(parsed.origin)) return true
-  if (
-    parsed.protocol === 'https:' &&
-    parsed.port === '' &&
-    parsed.hostname.endsWith('.hanzo.app') &&
-    parsed.hostname.length > '.hanzo.app'.length &&
-    !parsed.hostname.startsWith('.')
-  ) {
-    return true
-  }
   if (
     parsed.protocol === 'http:' &&
     (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
@@ -174,6 +185,7 @@ interface RawHanzoBridgeMessage {
   readonly type?: unknown
   readonly theme?: unknown
   readonly prompt?: unknown
+  readonly command?: unknown
   readonly token?: unknown
   readonly apiBase?: unknown
   readonly org?: unknown
@@ -193,6 +205,12 @@ export function parseHanzoHostMessage(data: unknown): HanzoDesignIncomingMessage
     if (typeof data.prompt !== 'string') return null
     const prompt = data.prompt.trim()
     return prompt.length > 0 ? { type: 'hanzo:design:prompt', prompt } : null
+  }
+  if (data.type === 'hanzo:design:command') {
+    const { command } = data
+    return command === 'new' || command === 'open'
+      ? { type: 'hanzo:design:command', command }
+      : null
   }
   if (data.type === 'hanzo:design:init') {
     return {
@@ -321,11 +339,19 @@ export interface HanzoBridgeRuntime {
   readonly configureAI?: (config: HanzoAIProviderConfig) => Promise<unknown>
   readonly openChat?: () => void
   readonly onPrompt?: (prompt: string) => void
+  readonly onCommand?: (command: HanzoDesignCommand, org: string | undefined) => void
+}
+
+/** A new design is kept in the host's organization; without one it starts as a local file. */
+function runHostCommand(command: HanzoDesignCommand, org: string | undefined): void {
+  if (command === 'open') showNewTab()
+  else if (org) void createStoredDocument(hanzoLocation(org))
+  else createDocumentTab('design')
 }
 
 /**
  * Starts the `hanzo:design:*` postMessage bridge. In embed mode, posts `hanzo:design:ready`
- * to `window.parent` and handles `init`, `theme`, and `prompt` messages from allowed origins.
+ * to `window.parent` and handles `init`, `theme`, `prompt`, and `command` messages from allowed origins.
  * Returns a cleanup function.
  */
 export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => void {
@@ -334,6 +360,8 @@ export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => vo
 
   const embedded = isHanzoEmbed(win)
   hanzoEmbedActive.value = embedded
+  // Until its host speaks an embedded editor is signed out, never signed in as this site.
+  if (embedded) useHostSession({})
   const syncTheme = runtime.syncTheme ?? syncHanzoHostTheme
   const configureAI = runtime.configureAI ?? configureHanzoAIProvider
   const openChat = runtime.openChat ?? showChatPanel
@@ -343,6 +371,9 @@ export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => vo
       openChat()
       pendingHanzoPrompt.value = { id: crypto.randomUUID(), prompt }
     })
+
+  const onCommand = runtime.onCommand ?? runHostCommand
+  let org: string | undefined
 
   const onMessage = (event: MessageEvent) => {
     if (!isAllowedHanzoHostOrigin(event.origin)) return
@@ -356,12 +387,18 @@ export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => vo
     }
     if (message.type === 'hanzo:design:init') {
       if (message.theme) syncTheme(message.theme)
+      useHostSession(message)
+      org = message.token ? message.org : undefined
       void configureAI({
         token: message.token,
         apiBase: message.apiBase,
         org: message.org,
         model: message.model
       })
+      return
+    }
+    if (message.type === 'hanzo:design:command') {
+      onCommand(message.command, org)
       return
     }
     onPrompt(message.prompt)
@@ -385,5 +422,6 @@ export function startHanzoHostBridge(runtime: HanzoBridgeRuntime = {}): () => vo
     win.removeEventListener('message', onMessage)
     verifiedHostOrigin = null
     hanzoEmbedActive.value = false
+    useHostSession(null)
   }
 }

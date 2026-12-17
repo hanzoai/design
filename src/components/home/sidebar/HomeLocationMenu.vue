@@ -33,11 +33,14 @@ const {
   sharedCount = 0,
   storage = null,
   cloud = true,
+  managed = true,
   checking = false
 } = defineProps<{
   active: HomeLocation
   /** The build has Cloud, so its sign-in and workspaces have a place. */
   cloud?: boolean
+  /** The server has workspaces to make, shared documents, and Trash. */
+  managed?: boolean
   /** Cloud has yet to say whether this app is signed in, so neither its places nor sign-in show. */
   checking?: boolean
   account?: HomeCloudAccount | null
@@ -123,6 +126,7 @@ const isActive = (location: HomeLocation) =>
               <span v-else :class="ui.count()">{{ workspace.documentCount }}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
+              v-if="managed"
               :class="menuUI.item({ justify: 'start' })"
               @select="emit('select', { kind: 'shared', id: 'shared' })"
             >
@@ -135,6 +139,7 @@ const isActive = (location: HomeLocation) =>
               <span v-else-if="sharedCount" :class="ui.count()">{{ sharedCount }}</span>
             </DropdownMenuItem>
             <DropdownMenuItem
+              v-if="managed"
               :class="menuUI.item({ justify: 'start' })"
               @select="emit('select', { kind: 'trash', id: 'trash' })"
             >
@@ -146,6 +151,7 @@ const isActive = (location: HomeLocation) =>
               />
             </DropdownMenuItem>
             <DropdownMenuItem
+              v-if="managed"
               :class="menuUI.item({ justify: 'start' })"
               @select="emit('newWorkspace')"
             >

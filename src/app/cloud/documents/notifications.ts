@@ -4,12 +4,12 @@ import { messageStores } from '@open-pencil/vue/i18n'
 
 import type { EditorStore } from '@/app/editor/session'
 import { notify } from '@/app/shell/notifications'
+import { requestConflictChoice } from '@/app/storage/conflict'
 import { getLocalCanvasStore } from '@/app/storage/local-store'
 import { onStorageWorkspaceEvent } from '@/app/storage/workspace/events'
 import { getTabForStore, getTabsSnapshot, switchTab } from '@/app/tabs'
 
 import { cloudRoomPermissions, cloudRoomsAtStorageLimit } from '../rooms/live'
-import { requestConflictChoice } from './conflict'
 import { isCloudBinding } from './status'
 
 /** Where a tab's room access leaves it: editing, viewing, or viewing because storage is full. */

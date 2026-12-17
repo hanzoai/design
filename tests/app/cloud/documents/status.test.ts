@@ -1,27 +1,28 @@
 import { afterEach, describe, expect, test } from 'bun:test'
 
-import { cloudSyncState, unsentCloudDocumentCount } from '@/app/cloud/documents/status'
+import { unsentCloudDocumentCount } from '@/app/cloud/documents/status'
 import { CLOUD_STORAGE_PROVIDER_ID } from '@/app/cloud/sessions/token'
 import { createMemoryLocalCanvasStore } from '@/app/storage/local-store'
 import { resetLocalCanvasStoreForTests } from '@/app/storage/local-store/store'
+import { documentSyncState } from '@/app/storage/sync/state'
 
 afterEach(() => resetLocalCanvasStoreForTests())
 
 describe('Cloud document status', () => {
   test('puts a choice to make or a failure ahead of anything in flight', () => {
-    expect(cloudSyncState({ syncStatus: 'conflict' }, true, true)).toBe('conflict')
-    expect(cloudSyncState({ syncStatus: 'error' }, true, true)).toBe('error')
+    expect(documentSyncState({ syncStatus: 'conflict' }, true, true)).toBe('conflict')
+    expect(documentSyncState({ syncStatus: 'error' }, true, true)).toBe('error')
   })
 
   test('shows an upload in flight, then waiting changes, offline or not', () => {
-    expect(cloudSyncState({ syncStatus: 'pending' }, true, true)).toBe('uploading')
-    expect(cloudSyncState({ syncStatus: 'pending' }, false, true)).toBe('pending')
-    expect(cloudSyncState({ syncStatus: 'pending' }, false, false)).toBe('offline')
+    expect(documentSyncState({ syncStatus: 'pending' }, true, true)).toBe('uploading')
+    expect(documentSyncState({ syncStatus: 'pending' }, false, true)).toBe('pending')
+    expect(documentSyncState({ syncStatus: 'pending' }, false, false)).toBe('offline')
   })
 
   test('calls everything else saved', () => {
-    expect(cloudSyncState({ syncStatus: 'synced' }, false, false)).toBe('synced')
-    expect(cloudSyncState(null, false, true)).toBe('synced')
+    expect(documentSyncState({ syncStatus: 'synced' }, false, false)).toBe('synced')
+    expect(documentSyncState(null, false, true)).toBe('synced')
   })
 })
 

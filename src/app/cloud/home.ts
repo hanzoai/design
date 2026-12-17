@@ -44,6 +44,7 @@ export function useHomeCloud() {
     connection.value?.state === 'signed-in' ? connection.value : null
   )
   return {
+    offered: true,
     signedIn: computed(() => signedIn.value !== null),
     // On a Cloud site the server's own connection is on its way before startup adds it.
     checking: computed(() =>

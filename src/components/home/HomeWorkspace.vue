@@ -227,7 +227,8 @@ function formattedDate(updatedAt: string): string {
   <HomeLayout data-test-id="recent-files-home">
     <template #sidebar>
       <HomeSidebar
-        :cloud="CLOUD_INCLUDED"
+        :cloud="places.offered"
+        :managed="CLOUD_INCLUDED"
         :active="places.active.value"
         :account="places.account.value"
         :checking="places.checking.value"
@@ -244,7 +245,8 @@ function formattedDate(updatedAt: string): string {
     </template>
     <template #locations>
       <HomeLocationMenu
-        :cloud="CLOUD_INCLUDED"
+        :cloud="places.offered"
+        :managed="CLOUD_INCLUDED"
         :active="places.active.value"
         :account="places.account.value"
         :checking="places.checking.value"

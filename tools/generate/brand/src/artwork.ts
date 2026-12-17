@@ -20,17 +20,11 @@ export function recolor(
   mode: 'dark' | 'mono' | 'mono-dark'
 ) {
   const svg = stringToSVG(source, adapter)
-  if (mode === 'dark') {
-    for (const [part, color] of Object.entries(brand.darkPalette)) {
-      for (const path of svg.find(`[data-part="${part}"]`)) path.fill(color)
-    }
-    for (const grid of svg.find('[data-detail="grid"]')) grid.opacity(brand.darkGridOpacity)
-  } else {
-    for (const detail of svg.find('[data-detail]')) detail.remove()
-    for (const path of svg.find('[data-part]')) {
-      path.fill(mode === 'mono' ? brand.darkBackground : brand.background)
-    }
+  for (const detail of svg.find('[data-detail]')) {
+    if (mode === 'dark') detail.fill(brand.darkFold)
+    else detail.remove()
   }
+  for (const path of svg.find('[data-part]')) path.fill(mode === 'mono' ? brand.dark : brand.light)
   return svg.svg()
 }
 
@@ -46,11 +40,14 @@ export function appArtwork(
   const background = svg
     .rect(1024 - inset * 2, 1024 - inset * 2)
     .move(inset, inset)
-    .fill(brand.background)
+    .fill(brand.dark)
   if (rounded) background.radius(brand.tileRadius)
   const regularScale = kind === 'tile' ? brand.tileScale : brand.appScale
   const scale = kind === 'maskable' ? brand.maskableScale : regularScale
-  const mark = stringToSVG(source, adapter).size(1024 * scale, 1024 * scale)
+  const mark = stringToSVG(recolor(source, adapter, 'dark'), adapter).size(
+    1024 * scale,
+    1024 * scale
+  )
   mark.move((1024 * (1 - scale)) / 2, (1024 * (1 - scale)) / 2)
   svg.add(mark)
   return svg.svg()
@@ -60,12 +57,12 @@ const BIMI_SIZE = 256
 
 /**
  * The mark for BIMI, the logo mail apps show beside the domain's messages: SVG Tiny Portable/Secure,
- * which has no patterns, clipping, references, or arcs, on the ivory tile, and sized to stay
- * inside the circle most apps crop it to. The grid is left out, as in the monochrome mark, and an
+ * which has no patterns, clipping, references, or arcs, on the black tile, and sized to stay
+ * inside the circle most apps crop it to. The fold shading is left out, as in the monochrome mark, and an
  * arc becomes the circle it draws.
  */
 export function bimiArtwork(source: string, adapter: ImageAdapter): string {
-  const mark = stringToSVG(source, adapter)
+  const mark = stringToSVG(recolor(source, adapter, 'mono-dark'), adapter)
   const [x = 0, y = 0, width = 0, height = 0] = String(mark.attr('viewBox'))
     .split(/\s+/)
     .map(Number)
@@ -95,8 +92,8 @@ export function bimiArtwork(source: string, adapter: ImageAdapter): string {
   const half = BIMI_SIZE / 2
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny-ps" viewBox="0 0 ${BIMI_SIZE} ${BIMI_SIZE}">`,
-    '<title>OpenPencil</title>',
-    `<rect width="${BIMI_SIZE}" height="${BIMI_SIZE}" fill="${brand.background}"/>`,
+    '<title>Hanzo</title>',
+    `<rect width="${BIMI_SIZE}" height="${BIMI_SIZE}" fill="${brand.dark}"/>`,
     `<g transform="translate(${half} ${half}) scale(${scale.toFixed(4)}) translate(${-center.x} ${-center.y})">`,
     ...shapes,
     '</g>',

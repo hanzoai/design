@@ -14,6 +14,7 @@ import { useDocumentCloseProtection } from '@/app/document/close/use'
 import { endRecoverySession, startRecoverySession } from '@/app/document/recovery/session'
 import { provideEditorStore, useFollowingEditorStore } from '@/app/editor/active-store'
 import { startHanzoHostBridge } from '@/app/hanzo/bridge'
+import { watchHanzoAI } from '@/app/hanzo/cloud/ai'
 import { offerCrashReports } from '@/app/reports/crash'
 import { commitFocusedField } from '@/app/shell/menu/save-actions'
 import { useAppTheme } from '@/app/shell/theme'
@@ -80,6 +81,7 @@ onMounted(() => {
   onUnmounted(watchCloudAISetup())
   // Connect the hanzo:design:* postMessage bridge when embedded inside hanzo.app.
   onUnmounted(startHanzoHostBridge())
+  onUnmounted(watchHanzoAI())
 })
 </script>
 

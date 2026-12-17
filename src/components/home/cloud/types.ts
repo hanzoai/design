@@ -1,5 +1,7 @@
 import type { DocumentKind } from '@open-pencil/scene-graph'
 
+import type { DocumentSyncState } from '@/app/storage/sync/state'
+
 /** A place the home tab lists documents from. */
 export type { HomeLocationView as HomeLocation } from '@/app/home/locations'
 
@@ -12,8 +14,7 @@ export type HomeCloudAccount = {
   host: string
 }
 
-/** Where a Cloud document stands between this device and the server. */
-export type CloudSyncState = 'synced' | 'uploading' | 'pending' | 'offline' | 'conflict' | 'error'
+export type { DocumentSyncState }
 
 export type CloudDocumentRow = {
   id: string
@@ -23,7 +24,7 @@ export type CloudDocumentRow = {
   previewURL?: string | null
   editedAt: string
   editedBy?: string
-  sync: CloudSyncState
+  sync: DocumentSyncState
   /** Shared beyond the workspace, with people or a link. */
   shared?: boolean
   permission: 'edit' | 'view'

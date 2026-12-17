@@ -175,8 +175,8 @@ const metadata = (document: CloudDocumentRow) =>
       v-else-if="documents.length === 0"
       size="page"
       label-as="h2"
-      :label="role ? t.homeEmptyWorkspace({ workspace: heading }) : t.homeNothingShared"
-      :description="role ? t.homeEmptyWorkspaceDescription : t.homeNothingSharedDescription"
+      :label="canCreate ? t.homeEmptyWorkspace({ workspace: heading }) : t.homeNothingShared"
+      :description="canCreate ? t.homeEmptyWorkspaceDescription : t.homeNothingSharedDescription"
       :ui="{ root: 'rounded-lg border border-dashed border-border py-10' }"
     >
       <template #icon><icon-lucide-layers class="size-5" /></template>

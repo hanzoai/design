@@ -7,18 +7,11 @@ export const targets = ['web', 'docs', 'desktop'] as const
 export type BrandTarget = (typeof targets)[number]
 
 export const brand = {
-  background: '#F5F5EF',
-  darkBackground: '#202B2D',
-  darkPalette: {
-    body: '#55BAAC',
-    upper: '#258E83',
-    middle: '#86D5C6',
-    lower: '#45AFA0',
-    point: '#29978A',
-    handle: '#438CFF',
-    'handle-surface': '#F4FBFA'
-  },
-  darkGridOpacity: 0.6,
+  /** Hanzo's mark is one color: black on light, white on dark, and white on its black tile. */
+  light: '#FFFFFF',
+  dark: '#000000',
+  /** The shade in the mark's two folds on dark; the artwork has the one for light. */
+  darkFold: '#DDDDDD',
   tileInset: 64,
   tileRadius: 200,
   appScale: 0.82,

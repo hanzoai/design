@@ -16,6 +16,11 @@ const CLOUD_MODULES = [
 const ALLOWED_MODULES = [
   /^packages\/cloud\/src\/contract\//,
   /^src\/app\/cloud\/integration\/off\//,
+  // How Home draws a place's files, whoever keeps them.
+  /^src\/components\/home\/cloud\/(CloudWorkspaceView\.vue|types\.ts|CloudSyncIcon\.vue)$/,
+  // How a document's state and a conflict are shown, whoever keeps it.
+  /^src\/components\/cloud\/status\/CloudDocumentStatus\.vue$/,
+  /^src\/components\/cloud\/conflict\/(CloudConflictDialog\.vue|types\.ts)$/,
   // The storage provider's identifier, which Home and Save to compare locations with.
   /^src\/app\/cloud\/sessions\/token\.ts$/,
   /^src\/components\/cloud\/integration\/off\.ts$/

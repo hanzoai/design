@@ -50,7 +50,7 @@ export async function validateMaskable(data: Buffer): Promise<void> {
     .raw()
     .toBuffer({ resolveWithObject: true })
   const background = [1, 3, 5].map((offset) =>
-    Number.parseInt(brand.background.slice(offset, offset + 2), 16)
+    Number.parseInt(brand.dark.slice(offset, offset + 2), 16)
   )
   const radius = info.width * 0.4
   let foreground = 0
@@ -104,7 +104,7 @@ export async function validateFiles(files: BrandFiles, target: BrandTarget): Pro
           .toBuffer({ resolveWithObject: true })
         assert.equal(
           `#${corner.subarray(0, 3).toString('hex')}`.toUpperCase(),
-          brand.background,
+          brand.dark,
           'Touch icon must not bake in rounded corners'
         )
       }

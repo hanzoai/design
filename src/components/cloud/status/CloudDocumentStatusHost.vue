@@ -1,19 +1,12 @@
 <script setup lang="ts">
-import { useObjectUrl } from '@vueuse/core'
-import { isEqual } from 'es-toolkit'
 import { joinURL } from 'ufo'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { CLOUD_ACCOUNT_PLAN_PATH } from '@open-pencil/cloud/contract'
 import { useMessages } from '@open-pencil/vue/i18n'
 
 import { openCloudConnect } from '@/app/cloud/connect/flow'
-import {
-  conflictChoiceRequested,
-  resolveCloudConflict,
-  type CloudConflictChoice
-} from '@/app/cloud/documents/conflict'
 import { useCloudDocumentStatus } from '@/app/cloud/documents/status'
 import { signInToEditCloudShare } from '@/app/cloud/links'
 import {
@@ -29,10 +22,9 @@ import { cloudShareTarget } from '@/app/cloud/sharing/document'
 import { cloudGuestLinkTabs } from '@/app/cloud/sharing/link'
 import { useEditorStore } from '@/app/editor/active-store'
 import { useDateFormat } from '@/app/i18n/date'
-import { createStorageAdapter } from '@/app/integrations/storage'
 import { openHomeLocation } from '@/app/shell/menu/navigation'
 import { openExternalLink, toast } from '@/app/shell/ui'
-import { getLocalCanvasStore } from '@/app/storage/local-store'
+import { resolveConflict, useConflictChoice, type ConflictChoice } from '@/app/storage/conflict'
 import { resumeStorageSync } from '@/app/storage/sync'
 import CloudConflictDialog from '@/components/cloud/conflict/CloudConflictDialog.vue'
 
@@ -74,50 +66,18 @@ const needsAttention = computed(
     state.value === 'conflict'
 )
 
-const resolving = ref(false)
-const choice = ref<CloudConflictChoice>('keep-both')
-const localPreview = shallowRef<Blob | null>(null)
-const localPreviewURL = useObjectUrl(localPreview)
-const cloudSavedAt = ref<string | null>(null)
-let conflictRequest = 0
+const {
+  open: resolving,
+  choice,
+  previewURL,
+  storedAt,
+  ask: openConflict
+} = useConflictChoice(store, state)
 
-async function openConflict() {
-  const binding = store.getStorageBinding()
-  if (!binding) return
-  const request = ++conflictRequest
-  choice.value = 'keep-both'
-  const thumb = await getLocalCanvasStore()
-    .readThumb(binding.documentId)
-    .catch(() => null)
-  const stored = await createStorageAdapter(binding)
-    .getDocumentMetadata?.(binding.documentId)
-    .catch(() => null)
-  // A later request supersedes this one, and its own reads fill and open the dialog; Save to
-  // can also move the document elsewhere meanwhile, and these reads describe the old place.
-  if (request !== conflictRequest || !isEqual(store.getStorageBinding(), binding)) return
-  localPreview.value = thumb ? new Blob([Uint8Array.from(thumb)], { type: 'image/png' }) : null
-  cloudSavedAt.value = stored?.updatedAt ?? null
-  // Opened once both copies are read, so it never shows the last conflict's preview or time.
-  resolving.value = true
-}
-
-// A notification about this tab's conflict opens the choice once the status knows of it.
-watch(
-  [conflictChoiceRequested, state],
-  ([requested, current]) => {
-    const documentId = store.getStorageBinding()?.documentId
-    if (!requested || current !== 'conflict') return
-    if (requested.getStorageBinding()?.documentId !== documentId) return
-    conflictChoiceRequested.value = null
-    void openConflict()
-  },
-  { immediate: true }
-)
-
-async function confirm(picked: CloudConflictChoice) {
+async function confirm(picked: ConflictChoice) {
   resolving.value = false
   try {
-    await resolveCloudConflict(
+    await resolveConflict(
       store,
       picked,
       t.value.conflictYourCopyName({ name: store.state.documentName })
@@ -175,11 +135,11 @@ function retry() {
       v-model:choice="choice"
       :document-name="store.state.documentName"
       :mine="{
-        previewURL: localPreviewURL,
+        previewURL,
         by: t.conflictYouOnThisDevice,
         savedAgo: ago(meta?.updatedAt)
       }"
-      :cloud="{ previewURL: null, savedAgo: ago(cloudSavedAt) }"
+      :cloud="{ previewURL: null, savedAgo: ago(storedAt) }"
       @confirm="confirm"
       @later="resolving = false"
     />

@@ -5,7 +5,6 @@ import { computed, shallowRef, watch } from 'vue'
 import { useDocumentWorkspace } from '@open-pencil/vue/document/workspace'
 import { useMessages, useLocale } from '@open-pencil/vue/i18n'
 
-import { cloudSyncState } from '@/app/cloud/documents/status'
 import { refreshHomeCloud } from '@/app/cloud/home'
 import { findCloudServer } from '@/app/cloud/servers/store'
 import { cloudAPIClient, cloudConnection } from '@/app/cloud/sessions/connection'
@@ -20,6 +19,7 @@ import {
 } from '@/app/integrations/storage'
 import { getLocalCanvasStore, type LocalCanvasMeta } from '@/app/storage/local-store'
 import { pendingSyncCount, syncUIState, uploadProgressByCanvas } from '@/app/storage/sync'
+import { documentSyncState } from '@/app/storage/sync/state'
 import { createStoredDocument } from '@/app/storage/workspace/create'
 import { createStorageWorkspaceSource } from '@/app/storage/workspace/source'
 import { openStorageDocumentInNewTab } from '@/app/tabs'
@@ -112,7 +112,7 @@ const rows = computed<CloudDocumentRow[]>(() =>
     kind: document.kind,
     previewURL: files.previewURL(document.id),
     editedAt: dates.relative(document.updatedAt),
-    sync: cloudSyncState(
+    sync: documentSyncState(
       metas.value.get(document.id) ?? null,
       uploadProgressByCanvas.value.has(document.id),
       online.value

@@ -32,11 +32,14 @@ const {
   sharedCount = 0,
   storage = null,
   cloud = true,
+  managed = true,
   checking = false
 } = defineProps<{
   active: HomeLocation
   /** The build has Cloud, so its sign-in and workspaces have a place. */
   cloud?: boolean
+  /** The server has workspaces to make, shared documents, Trash, and account pages of its own. */
+  managed?: boolean
   /** Cloud has yet to say whether this app is signed in, so neither its places nor sign-in show. */
   checking?: boolean
   account?: HomeCloudAccount | null
@@ -94,7 +97,7 @@ const workspaceLocations = computed(() =>
       <div :class="ui.header()">
         <span :class="ui.title()">{{ t.productName }}</span>
         <div v-if="account" :class="ui.actions()">
-          <IconButton :label="t.homeNewWorkspace" @click="emit('newWorkspace')">
+          <IconButton v-if="managed" :label="t.homeNewWorkspace" @click="emit('newWorkspace')">
             <icon-lucide-plus class="size-3.5" />
           </IconButton>
           <AppDropdownMenuRoot :modal="false">
@@ -120,6 +123,7 @@ const workspaceLocations = computed(() =>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator :class="menuUI.separator()" />
                 <DropdownMenuItem
+                  v-if="managed"
                   :class="menuUI.item({ justify: 'start' })"
                   @select="emit('openAccount')"
                 >
@@ -127,13 +131,14 @@ const workspaceLocations = computed(() =>
                   {{ t.homeAccountSettings }}
                 </DropdownMenuItem>
                 <DropdownMenuItem
+                  v-if="managed"
                   :class="menuUI.item({ justify: 'start' })"
                   @select="emit('switchServer')"
                 >
                   <icon-lucide-server :class="menuUI.icon()" />
                   {{ t.homeConnectAnotherServer }}
                 </DropdownMenuItem>
-                <DropdownMenuSeparator :class="menuUI.separator()" />
+                <DropdownMenuSeparator v-if="managed" :class="menuUI.separator()" />
                 <DropdownMenuItem
                   :class="menuUI.item({ justify: 'start' })"
                   @select="emit('signOut')"
@@ -173,6 +178,7 @@ const workspaceLocations = computed(() =>
             </span>
           </button>
           <button
+            v-if="managed"
             type="button"
             :class="ui.item()"
             :data-active="isActive({ kind: 'shared', id: 'shared' })"
@@ -183,6 +189,7 @@ const workspaceLocations = computed(() =>
             <span v-if="sharedCount" :class="ui.trailing()">{{ sharedCount }}</span>
           </button>
           <button
+            v-if="managed"
             type="button"
             :class="ui.item()"
             :data-active="isActive({ kind: 'trash', id: 'trash' })"

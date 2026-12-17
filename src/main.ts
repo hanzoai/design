@@ -10,6 +10,12 @@ async function start(): Promise<void> {
       const { enterCloudSite } = await import('@/app/cloud-portal/site')
       if (!(await enterCloudSite())) return
     }
+    // A sign-in comes back here, in its own window or in this one.
+    if (window.location.pathname === '/auth/callback') {
+      const { finishHanzoSignIn } = await import('@/app/hanzo/cloud/session')
+      if (await finishHanzoSignIn()) return
+      window.history.replaceState(null, '', '/')
+    }
     const { boot } = await import('./boot')
     await boot()
   } catch (error) {

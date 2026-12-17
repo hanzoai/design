@@ -1,12 +1,10 @@
-# OpenPencil brand sources
+# Hanzo brand sources
 
-- `mark.svg` is the teal pencil-P master: a long pointed stem, contrasting teal blocks, a faint clipped pixel grid, and white editing handles with blue borders (`#005CFF`). The square sits at the top-left; the circle sits on the outer curve.
-- `mark-micro.svg` renders at 16px and preserves the main P's geometry and proportions. Its square and circular handles are enlarged for small sizes, with the circle slightly larger than the square. It has no grid.
-- Both use the same tight `28 28 228 228` viewBox. Keep the P geometry aligned between masters; optical adjustments belong to the handles, not the letter's proportions.
-- Both use real transparent counters and no white outline. Preserve the `data-part` attributes used for derived dark and monochrome artwork.
-- Dark artwork has its own brighter teal palette, lighter blue borders, soft-white handle centers, and a subtler grid. Monochrome artwork omits the grid.
+- `mark.svg` is Hanzo's mark, from `@hanzo/logo`, with the shade in its two folds.
+- `mark-micro.svg` is the same mark for 16px: less margin and no folds.
+- `data-part` paths take the mark's color and `data-detail` paths its shading; dark and monochrome artwork is derived from them.
 
-Edit these SVGs, not generated files. Platform backgrounds, padding, and dark colors live in `tools/generate/brand/src/config.ts`. The approved main colors are defined by the SVG artwork. The official app-icon variant puts the light-palette mark on an ivory (`#F5F5EF`) rounded tile that fills the image, with transparency only at the rounded corners. Native desktop assets retain their platform-specific outer margin. Desktop icons, any-purpose PWA icons, and larger in-app branding share this composition. The tile stays ivory in both themes; use `BrandMark` with `variant="app-icon"` for larger placements. The editor header uses a 24px tile. Favicons use the same tile with the optical micro master inside, in both browser themes. Generated `brand/app-icon.svg` and `brand/app-icon-1024.png` are suitable for profile images. Generated `brand/bimi.svg` is the BIMI logo mail apps show beside openpencil.dev's messages: SVG Tiny Portable/Secure on the ivory tile, without the grid, sized to stay inside the circle most apps crop it to. Apple Touch keeps an opaque square for platform rounding; maskable artwork stays opaque and inside the central 80%-diameter safe circle.
+Edit these SVGs, not generated files. Colors and padding live in `tools/generate/brand/src/config.ts`. The app icon is the white mark on a black rounded tile that fills the image, the same in both themes. Desktop icons keep their platform margin, Apple Touch is an opaque square for the platform to round, and maskable artwork stays inside the central safe circle. `brand/bimi.svg` is the logo mail apps show: SVG Tiny Portable/Secure, sized to survive a circular crop.
 
 ## Generation
 

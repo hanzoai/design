@@ -69,8 +69,9 @@ describe('hanzo host bridge origin validation', () => {
     'https://hanzo.app',
     'https://app.hanzo.ai',
     'https://hanzo.ai',
-    'https://preview.hanzo.app',
-    'https://org.sub.hanzo.app',
+    'https://hanzo.team',
+    'tauri://localhost',
+    'http://tauri.localhost',
     'http://localhost:3000',
     'http://localhost',
     'http://127.0.0.1:5173',
@@ -83,6 +84,7 @@ describe('hanzo host bridge origin validation', () => {
     '',
     'null',
     'http://hanzo.app',
+    'https://customer-site.hanzo.app',
     'https://evil-hanzo.app',
     'https://hanzo.app.evil.com',
     'https://hanzo.app:8443',
@@ -124,6 +126,7 @@ describe('hanzo host bridge lifecycle, theme, AI provider & A2UI export', () => 
     const themes: HanzoHostTheme[] = []
     const configured: unknown[] = []
     const prompts: string[] = []
+    const commands: [string, string | undefined][] = []
 
     const stop = startHanzoHostBridge({
       win: fake.win,
@@ -131,7 +134,8 @@ describe('hanzo host bridge lifecycle, theme, AI provider & A2UI export', () => 
       configureAI: async (config) => {
         configured.push(config)
       },
-      onPrompt: (prompt) => prompts.push(prompt)
+      onPrompt: (prompt) => prompts.push(prompt),
+      onCommand: (command, org) => commands.push([command, org])
     })
 
     expect(fake.posted).toEqual([
@@ -174,6 +178,16 @@ describe('hanzo host bridge lifecycle, theme, AI provider & A2UI export', () => 
     })
     expect(themes).toEqual(['light', 'dark'])
     expect(prompts).toEqual(['Design a minimal monochrome pricing card'])
+
+    // Its sidebar's commands run in its organization, and nothing else is a command.
+    fake.dispatch('https://evil.example', { type: 'hanzo:design:command', command: 'new' })
+    fake.dispatch('https://hanzo.app', { type: 'hanzo:design:command', command: 'new' })
+    fake.dispatch('https://hanzo.app', { type: 'hanzo:design:command', command: 'delete' })
+    fake.dispatch('https://hanzo.app', { type: 'hanzo:design:command', command: 'open' })
+    expect(commands).toEqual([
+      ['new', 'hanzo'],
+      ['open', 'hanzo']
+    ])
 
     // A2UI export targets the verified host origin.
     const sent = postA2UIExportToHost(

@@ -1,14 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 import IconSettings from '~icons/lucide/settings'
 
-import type { CloudSyncState } from '@/components/home/cloud/types'
+import type { DocumentSyncState } from '@/components/home/cloud/types'
 import IconButton from '@/components/ui/button/IconButton.vue'
 
 import CloudDocumentStatus from './CloudDocumentStatus.vue'
 import { openStatusPopover, statusToolbarTemplate } from './examples/toolbar'
 
 type Args = {
-  state: CloudSyncState
+  state: DocumentSyncState
   viewOnly: boolean
   atStorageLimit: boolean
   canManagePlan: boolean

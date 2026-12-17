@@ -73,6 +73,8 @@ export function useHomeLocations() {
 
   return {
     account: cloud.account,
+    /** This build has a Cloud to sign in to. */
+    offered: cloud.offered,
     workspaces,
     location,
     /** Whether Home waits for Cloud to say which place it opens on, rather than show Recent. */

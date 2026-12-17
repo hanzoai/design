@@ -114,6 +114,7 @@ export async function cloudUploadFailure(): Promise<SaveFailure | null> {
 
 export function useHomeCloud() {
   return {
+    offered: false,
     signedIn: computed(() => false),
     checking: computed(() => false),
     account: computed<(CloudAccount & { host: string }) | null>(() => null),

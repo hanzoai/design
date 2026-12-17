@@ -5,10 +5,10 @@ import { useMessages } from '@open-pencil/vue/i18n'
 
 import Tip from '@/components/ui/overlay/Tip.vue'
 
-import type { CloudSyncState } from './types'
+import type { DocumentSyncState } from './types'
 
 /** A Cloud document's sync state as one small icon, explained on hover; nothing when synced. */
-const { state } = defineProps<{ state: CloudSyncState }>()
+const { state } = defineProps<{ state: DocumentSyncState }>()
 
 const t = useMessages('cloud/editor')
 const label = computed(

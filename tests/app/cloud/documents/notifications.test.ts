@@ -4,12 +4,12 @@ import { nextTick } from 'vue'
 
 import { asDouble } from '@open-pencil/test-support/doubles'
 
-import { conflictChoiceRequested } from '@/app/cloud/documents/conflict'
 import { watchCloudDocumentNotices } from '@/app/cloud/documents/notifications'
 import { cloudRoomPermissions, cloudRoomsAtStorageLimit } from '@/app/cloud/rooms/live'
 import { CLOUD_STORAGE_PROVIDER_ID } from '@/app/cloud/sessions/token'
 import type { StorageDocumentBinding } from '@/app/integrations/storage/types'
 import * as notifications from '@/app/shell/notifications'
+import { conflictChoiceRequested } from '@/app/storage/conflict'
 import * as localStore from '@/app/storage/local-store'
 import type { LocalCanvasMeta } from '@/app/storage/local-store'
 import { emitStorageWorkspaceEvent } from '@/app/storage/workspace/events'

@@ -5,7 +5,7 @@ import { computed, ref } from 'vue'
 
 import { useMessages } from '@open-pencil/vue/i18n'
 
-import type { CloudSyncState } from '@/components/home/cloud/types'
+import type { DocumentSyncState } from '@/components/home/cloud/types'
 import AppButton from '@/components/ui/button/AppButton.vue'
 import AppPopoverRoot from '@/components/ui/overlay/AppPopoverRoot.vue'
 import { usePopoverUI } from '@/components/ui/overlay/popover'
@@ -27,9 +27,10 @@ const {
   atStorageLimit = false,
   canManagePlan = false,
   notLive = false,
-  canRejoin = false
+  canRejoin = false,
+  canShare = true
 } = defineProps<{
-  state: CloudSyncState
+  state: DocumentSyncState
   workspace: string
   host: string
   savedAgo?: string | null
@@ -42,6 +43,8 @@ const {
   notLive?: boolean
   /** Whether rejoining loses nothing, which holds once the tab's changes are saved. */
   canRejoin?: boolean
+  /** Whether the place the document is kept in can share it from here. */
+  canShare?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -79,7 +82,7 @@ const summary = computed(() => {
     return { label: m.statusStorageFull, detail: m.statusStorageFullDetail }
   }
   if (viewOnly) return { label: m.viewOnly, detail: m.statusViewOnlyDetail }
-  const summaries: Record<CloudSyncState, { label: string; detail: string }> = {
+  const summaries: Record<DocumentSyncState, { label: string; detail: string }> = {
     synced: {
       label: m.statusSavedTo({ workspace }),
       detail: savedAgo ? m.statusSavedAgo({ time: savedAgo }) : m.statusUpToDate
@@ -183,7 +186,7 @@ const summary = computed(() => {
           >
             {{ t.tryAgain }}
           </AppButton>
-          <AppButton size="sm" variant="outline" @click="act('share')">
+          <AppButton v-if="canShare" size="sm" variant="outline" @click="act('share')">
             <template #leading><icon-lucide-user-plus class="size-3.5" /></template>
             {{ t.share }}
           </AppButton>

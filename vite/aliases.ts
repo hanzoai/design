@@ -1,23 +1,23 @@
 import { resolve } from 'node:path'
 
 /**
- * The modules a build without Cloud (`VITE_OPENPENCIL_CLOUD=off`) uses instead of Cloud's two
- * entry points, so nothing else of Cloud is bundled. They precede the `@` alias, which would
+ * The modules Hanzo's build (`VITE_OPENPENCIL_CLOUD=off`) uses instead of OpenPencil Cloud's
+ * entry points, so nothing else of it is bundled and files are kept on Hanzo. They precede the `@` alias, which would
  * otherwise resolve these paths first.
  */
 function cloudOffAliases(rootDir: string) {
   return [
     {
       find: /^@\/app\/cloud\/integration$/,
-      replacement: resolve(rootDir, 'src/app/cloud/integration/off/index.ts')
+      replacement: resolve(rootDir, 'src/app/hanzo/cloud/index.ts')
     },
     {
       find: /^@\/app\/cloud\/integration\/storage$/,
-      replacement: resolve(rootDir, 'src/app/cloud/integration/off/storage.ts')
+      replacement: resolve(rootDir, 'src/app/hanzo/cloud/storage.ts')
     },
     {
       find: /^@\/components\/cloud\/integration$/,
-      replacement: resolve(rootDir, 'src/components/cloud/integration/off.ts')
+      replacement: resolve(rootDir, 'src/components/hanzo/cloud.ts')
     }
   ]
 }
@@ -28,6 +28,8 @@ export function createOpenPencilAliases(rootDir: string, options: { cloud?: bool
   return [
     { find: /^fs$/, replacement: emptyNodeModule },
     { find: /^path$/, replacement: emptyNodeModule },
+    // Wallets sign in on Hanzo's own page, so the SDK's connectors for other chains stay out.
+    { find: /^@luxwallet\/connect\/connectors$/, replacement: emptyNodeModule },
     { find: /^node:process$/, replacement: resolve(rootDir, 'vite/node-process.ts') },
     ...(options.cloud === false ? cloudOffAliases(rootDir) : []),
     { find: '@', replacement: resolve(rootDir, 'src') },

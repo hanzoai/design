@@ -1,20 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="28 28 228 228">
-  <defs>
-    <pattern id="pixel-grid" x="76" y="52" width="10" height="10" patternUnits="userSpaceOnUse">
-      <path d="M10 0H0V10" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="0.65"/>
-    </pattern>
-    <clipPath id="pencil-grid-clip">
-      <use href="#pencil-body"/>
-    </clipPath>
-  </defs>
-  <path id="pencil-body" clip-rule="evenodd" data-part="body" fill="#167C76" fill-rule="evenodd" d="M76 52H144C186 52 208 80 208 118S186 184 144 184H116V222L96 248L76 222ZM116 92V144H140C157 144 168 134 168 118S157 92 140 92Z"/>
-  <path data-part="upper" fill="#0A6C65" d="M76 52H116V92H76Z"/>
-  <path data-part="middle" fill="#65C2B1" d="M76 92H116V144H76Z"/>
-  <path data-part="lower" fill="#299D8D" d="M76 144H116V184H76Z"/>
-  <path data-part="point" fill="#095F58" d="M76 184H116V222L96 248L76 222Z"/>
-  <rect data-detail="grid" x="28" y="28" width="228" height="228" fill="url(#pixel-grid)" clip-path="url(#pencil-grid-clip)"/>
-  <path data-part="handle" fill="#005CFF" d="M60 36H92V68H60Z"/>
-  <path data-part="handle-surface" fill="#FFFFFF" d="M68 44H84V60H68Z"/>
-  <path data-part="handle" fill="#005CFF" d="M226 118A18 18 0 1 1 190 118A18 18 0 1 1 226 118Z"/>
-  <path data-part="handle-surface" fill="#FFFFFF" d="M218 118A10 10 0 1 1 198 118A10 10 0 1 1 218 118Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="-8.5 -8.5 84 84">
+  <path data-part="body" fill="#000000" d="M22.21 67V44.6369H0V67H22.21Z"/>
+  <path data-part="body" fill="#000000" d="M66.7038 22.3184H22.2534L0.0878906 44.6367H44.4634L66.7038 22.3184Z"/>
+  <path data-part="body" fill="#000000" d="M22.21 0H0V22.3184H22.21V0Z"/>
+  <path data-part="body" fill="#000000" d="M66.7198 0H44.5098V22.3184H66.7198V0Z"/>
+  <path data-part="body" fill="#000000" d="M66.7198 67V44.6369H44.5098V67H66.7198Z"/>
+  <path data-detail="fold" fill="#444444" d="M0 44.6369L22.21 46.8285V44.6369H0Z"/>
+  <path data-detail="fold" fill="#444444" d="M66.6753 22.3185L44.5098 20.0822V22.3185H66.6753Z"/>
 </svg>

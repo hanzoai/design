@@ -155,6 +155,22 @@ describe('files on Hanzo', () => {
     }
   })
 
+  test('sends the session only to api.hanzo.ai and never follows a redirect', async () => {
+    useHostSession({
+      token: tokenFor({ sub: 'u', orgs: [{ org: 'acme', role: 'member' }] }),
+      apiBase: 'https://tenant.hanzo.app'
+    })
+    await adapter().listDocuments()
+    const calls = server.requests.filter(({ init }) =>
+      new Headers(init.headers).has('authorization')
+    )
+    expect(calls.length).toBeGreaterThan(0)
+    for (const { url, init } of calls) {
+      expect(new URL(url).origin).toBe('https://api.hanzo.ai')
+      expect(init.redirect).toBe('error')
+    }
+  })
+
   test('treats a file already gone as deleted', async () => {
     await adapter().deleteDocument('file-0001')
     expect(await adapter().getDocumentMetadata('file-0001')).toBeNull()
@@ -196,14 +212,37 @@ describe('the Hanzo session', () => {
 
   test.each([
     [undefined, 'https://api.hanzo.ai'],
+    ['https://api.hanzo.ai', 'https://api.hanzo.ai'],
     ['https://api.hanzo.ai/v1', 'https://api.hanzo.ai'],
-    ['http://localhost:8000', 'http://localhost:8000'],
+    ['https://API.HANZO.AI:443/v1', 'https://api.hanzo.ai'],
+    ['http://localhost:8000', 'https://api.hanzo.ai'],
+    ['http://127.0.0.1:8000', 'https://api.hanzo.ai'],
     ['https://evil.example', 'https://api.hanzo.ai'],
     ['https://nothanzo.ai', 'https://api.hanzo.ai'],
     ['https://api.hanzo.ai.evil.example', 'https://api.hanzo.ai'],
+    ['https://evil.hanzo.ai', 'https://api.hanzo.ai'],
+    ['https://tenant.hanzo.app', 'https://api.hanzo.ai'],
+    ['https://api.hanzo.ai@evil.example', 'https://api.hanzo.ai'],
+    ['https://api.hanzo.ai:8443', 'https://api.hanzo.ai'],
+    ['https://user:pass@api.hanzo.ai', 'https://api.hanzo.ai'],
+    ['https://api.hanzo.ai.', 'https://api.hanzo.ai'],
     ['http://api.hanzo.ai', 'https://api.hanzo.ai'],
     ['nonsense', 'https://api.hanzo.ai']
   ])('sends files to %s only through %s', (candidate, api) => {
     expect(trustedAPI(candidate)).toBe(api)
+  })
+
+  test('a development build also trusts the developer own machine', () => {
+    const development = process.env.DEV
+    try {
+      process.env.DEV = '1'
+      expect(trustedAPI('http://localhost:8000')).toBe('http://localhost:8000')
+      expect(trustedAPI('http://127.0.0.1:8000/v1')).toBe('http://127.0.0.1:8000')
+      expect(trustedAPI('https://localhost:8000')).toBe('https://api.hanzo.ai')
+      expect(trustedAPI('http://localhost.evil.example')).toBe('https://api.hanzo.ai')
+    } finally {
+      if (development === undefined) delete process.env.DEV
+      else process.env.DEV = development
+    }
   })
 })

@@ -71,13 +71,27 @@ describe('hanzo host bridge origin validation', () => {
     'https://hanzo.ai',
     'https://hanzo.team',
     'tauri://localhost',
-    'http://tauri.localhost',
+    'http://tauri.localhost'
+  ])('allows authorized host origin %s', (origin) => {
+    expect(isAllowedHanzoHostOrigin(origin)).toBe(true)
+  })
+
+  test.each([
     'http://localhost:3000',
     'http://localhost',
     'http://127.0.0.1:5173',
     'http://127.0.0.1'
-  ])('allows authorized host origin %s', (origin) => {
-    expect(isAllowedHanzoHostOrigin(origin)).toBe(true)
+  ])('allows loopback origin %s in a development build only', (origin) => {
+    const development = process.env.DEV
+    try {
+      process.env.DEV = '1'
+      expect(isAllowedHanzoHostOrigin(origin)).toBe(true)
+      delete process.env.DEV
+      expect(isAllowedHanzoHostOrigin(origin)).toBe(false)
+    } finally {
+      if (development === undefined) delete process.env.DEV
+      else process.env.DEV = development
+    }
   })
 
   test.each([
@@ -91,7 +105,10 @@ describe('hanzo host bridge origin validation', () => {
     'https://openpencil.dev',
     'https://user:pass@hanzo.app',
     'data:text/html,alert(1)',
-    'https://hanzo.app/path'
+    'https://hanzo.app/path',
+    'https://localhost',
+    'http://localhost:3000',
+    'http://127.0.0.1:5173'
   ])('rejects untrusted or malformed origin %s', (origin) => {
     expect(isAllowedHanzoHostOrigin(origin)).toBe(false)
   })
@@ -206,6 +223,26 @@ describe('hanzo host bridge lifecycle, theme, AI provider & A2UI export', () => 
 
     stop()
     expect(fake.listenerCount()).toBe(0)
+  })
+
+  test.each([
+    'https://evil.hanzo.app',
+    'https://api.hanzo.ai.evil.example',
+    'https://evil.hanzo.ai',
+    'http://localhost:8080'
+  ])('configureHanzoAIProvider never sends the token to %s', async (apiBase) => {
+    const saved: string[] = []
+    const result = await configureHanzoAIProvider(
+      { token: 'hz_live_token_123', apiBase },
+      (_connectionId, token) => {
+        saved.push(token)
+        return Promise.resolve()
+      }
+    )
+    expect(saved).toEqual(['hz_live_token_123'])
+    expect(result.baseURL).toBe('https://api.hanzo.ai/v1')
+    const connection = aiModelSettings.value.connections.find((c) => c.id === HANZO_CONNECTION_ID)
+    expect(connection?.customBaseURL).toBe('https://api.hanzo.ai/v1')
   })
 
   test('configureHanzoAIProvider writes OpenAI-compatible Hanzo AI connection and bearer key', async () => {

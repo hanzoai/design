@@ -18,7 +18,7 @@ import { createStoredDocument } from '@/app/storage/workspace/create'
 import { createDocumentTab, showNewTab } from '@/app/tabs'
 
 import { hanzoLocation } from './cloud/provider'
-import { useHostSession } from './cloud/session'
+import { isDevLoopback, trustedAPI, useHostSession } from './cloud/session'
 
 export const HANZO_DESIGN_BRIDGE_VERSION = '1.0' as const
 export const DEFAULT_HANZO_API_BASE = 'https://api.hanzo.ai'
@@ -124,7 +124,7 @@ export function consumePendingHanzoPrompt(): HanzoHostPromptRequest | null {
 
 /**
  * Validates that a `MessageEvent.origin` belongs to an authorized Hanzo host:
- * Hanzo's own sites, its desktop app, `http://localhost:*`, or `http://127.0.0.1:*`.
+ * Hanzo's own sites, its desktop app, or, in a development build only, a loopback address.
  */
 export function isAllowedHanzoHostOrigin(origin: string): boolean {
   if (!origin || origin === 'null') return false
@@ -136,13 +136,7 @@ export function isAllowedHanzoHostOrigin(origin: string): boolean {
     return false
   }
   if (parsed.origin !== origin || parsed.username || parsed.password) return false
-  if (
-    parsed.protocol === 'http:' &&
-    (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1')
-  ) {
-    return true
-  }
-  return false
+  return isDevLoopback(parsed)
 }
 
 /** Detects embedded host mode via `?embed=hanzo` or iframe parenting (`window.parent !== window`). */
@@ -251,7 +245,7 @@ export async function configureHanzoAIProvider(
   config: HanzoAIProviderConfig,
   setAPIKey: (connectionId: string, token: string) => Promise<void> = setModelConnectionAPIKey
 ): Promise<{ connectionId: string; modelId: AIModelProfileId; baseURL: string; model: string }> {
-  const baseURL = normalizeHanzoAPIBase(config.apiBase)
+  const baseURL = normalizeHanzoAPIBase(trustedAPI(config.apiBase))
   const model = config.model?.trim() || DEFAULT_HANZO_AI_MODEL
   const orgLabel = config.org?.trim()
   const displayName = orgLabel ? `Hanzo AI (${orgLabel})` : 'Hanzo AI'

@@ -62,6 +62,7 @@ export function designAPI(org: string, request: HanzoFetch = (input, init) => fe
     const response = await request(`${api}/v1/design${path}`, {
       method,
       headers,
+      redirect: 'error',
       body: body ? JSON.stringify(body) : undefined
     })
     if (!response.ok) throw await failure(response)

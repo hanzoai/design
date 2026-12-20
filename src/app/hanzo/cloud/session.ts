@@ -41,19 +41,30 @@ function iam(): IAM {
   return client
 }
 
+/** A developer's own machine, trusted by a development build and by no other. */
+export function isDevLoopback(url: URL): boolean {
+  return (
+    Boolean(import.meta.env.DEV) &&
+    url.protocol === 'http:' &&
+    (url.hostname === 'localhost' || url.hostname === '127.0.0.1')
+  )
+}
+
 /**
- * The API a host may direct the editor's files to: Hanzo's, or a developer's own machine. A host
- * that could name any other server would be sent the person's unsaved work.
+ * The API a host may direct the editor's files and AI to: `api.hanzo.ai` exactly. Customers
+ * publish their own sites on Hanzo subdomains, so no other host is trusted; one that could name
+ * any other server would be sent the person's token and unsaved work.
  */
 export function trustedAPI(candidate: string | undefined): string {
-  if (!candidate) return HANZO_API
-  const url = URL.parse(candidate)
+  const url = candidate ? URL.parse(candidate) : null
   if (!url) return HANZO_API
-  const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1'
-  const trusted = local
-    ? url.protocol === 'http:'
-    : url.protocol === 'https:' && !url.port && url.hostname.endsWith('.hanzo.ai')
-  return trusted ? url.origin : HANZO_API
+  const hanzo =
+    url.protocol === 'https:' &&
+    url.hostname === 'api.hanzo.ai' &&
+    !url.port &&
+    !url.username &&
+    !url.password
+  return hanzo || isDevLoopback(url) ? url.origin : HANZO_API
 }
 
 /**
